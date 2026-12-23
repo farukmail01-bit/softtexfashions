@@ -18,6 +18,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { assetUrl } from '../utils/asset';
+import { sanitizeHtml } from '../utils/sanitizeHtml';
 
 export default function ArticleDetailPage() {
   const { slug } = useParams();
@@ -227,7 +228,7 @@ export default function ArticleDetailPage() {
                 prose-td:p-3 prose-td:text-xs prose-td:border prose-td:border-slate-200 prose-td:bg-slate-50/50
                 prose-ul:list-disc prose-ul:pl-5 prose-ul:space-y-1.5
                 prose-ol:list-decimal prose-ol:pl-5 prose-ol:space-y-1.5"
-              dangerouslySetInnerHTML={{ __html: article.content }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(article.content) }}
             />
 
             {/* Buyer FAQs Section (Schema.org Compliant Accordion) */}

@@ -22,7 +22,7 @@ export default function BlogPage() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const baseUrl = (window.__SOFTTEX_BASE_URL__ || window.__SOF値EX_BASE_URL__ || '').replace(/\/$/, '');
+  const baseUrl = (window.__SOFTTEX_BASE_URL__ || '').replace(/\/$/, '');
 
   useEffect(() => {
     async function loadArticles() {
@@ -200,14 +200,14 @@ export default function BlogPage() {
               <span>Sourcing Whitepapers &amp; Procurement Insights</span>
             </h3>
             <span className="text-xs font-semibold text-slate-500">
-              Showing {filteredArticles.length} published articles
+              Showing {filteredArticles.length} published {filteredArticles.length === 1 ? 'article' : 'articles'}
             </span>
           </div>
 
           {loading ? (
             <div className="py-20 text-center text-slate-400">
               <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-              <p className="text-xs">Loading sourcing intelligence from MySQL...</p>
+              <p className="text-xs">Loading sourcing intelligence...</p>
             </div>
           ) : filteredArticles.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

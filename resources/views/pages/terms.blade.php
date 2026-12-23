@@ -126,7 +126,7 @@
         <div class="softtex-terms-print-company-name">SOFTTEX FASHIONS WEAR LIMITED</div>
         <div class="softtex-terms-print-company-desc">100% Export-Oriented Garments Manufacturer &amp; Sourcing Buying House</div>
         <div class="softtex-terms-print-company-details">
-          Corporate Office: House #14, Road #02, Sector #03, Uttara, Dhaka-1230, Bangladesh<br>
+          Corporate Office: House # 53/55 (3A floor), Road # 20, Nikunja-2, Khilkhet, Dhaka -1229, Bangladesh<br>
           Email: info@softtexfashions.com &bull; Phone: +880 1904 464294 &bull; Web: softtexfashions.com
         </div>
       </div>

@@ -201,10 +201,22 @@ export default function HomePage() {
   const [activeHeroSlide, setActiveHeroSlide] = useState(0);
   const [heroSlideDirection, setHeroSlideDirection] = useState('next');
   const [isHeroControlsHovered, setIsHeroControlsHovered] = useState(false);
+  const [showCmtFlyer, setShowCmtFlyer] = useState(false);
   const heroGridRef = useRef(null);
   const previousHeroSlide = useRef(activeHeroSlide);
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
+
+  const handleImageRetry = (event) => {
+    const img = event.currentTarget;
+    if (img.dataset.retried) return;
+    img.dataset.retried = '1';
+    const src = img.getAttribute('src');
+    if (!src) return;
+    window.setTimeout(() => {
+      img.src = src + (src.includes('?') ? '&' : '?') + 'retry=1';
+    }, 350);
+  };
 
   const changeHeroSlide = (direction) => {
     setHeroSlideDirection(direction);
@@ -610,9 +622,9 @@ export default function HomePage() {
             <Link className="softtex-editorial-button" to="/quality">Learn about our quality process <ArrowRight size={16} /></Link>
           </div>
           <div className="softtex-editorial-quality-collage softtex-reveal-right">
-            <img src={assetUrl('images/collections/quality-assurance-inspection.jpg')} alt="Garment quality inspection" loading="lazy" />
-            <img src={assetUrl('images/factory/sewing-garment.jpg')} alt="Garment production floor" loading="lazy" />
-            <img src={assetUrl('images/collections/woven-shirts-collection.jpg')} alt="Apparel fabric swatches" loading="lazy" />
+            <img src={assetUrl('images/collections/quality-assurance-inspection.jpg')} alt="Garment quality inspection" decoding="async" onError={handleImageRetry} />
+            <img src={assetUrl('images/factory/sewing-garment.jpg')} alt="Garment production floor" decoding="async" onError={handleImageRetry} />
+            <img src={assetUrl('images/collections/woven-shirts-collection.jpg')} alt="Apparel fabric swatches" decoding="async" onError={handleImageRetry} />
           </div>
         </div>
       </section>
@@ -637,6 +649,183 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Global Manufacturing & Sourcing Footprint (UK & Morocco C.M.T. Partnership + China Sourcing Office) */}
+      <section className="softtex-editorial-section softtex-global-footprint" id="global-footprint">
+        <div className="softtex-editorial-wrap">
+          <div className="softtex-editorial-heading softtex-reveal">
+            <p className="softtex-editorial-eyebrow">Global footprint &amp; C.M.T. partnership</p>
+            <h2>UK &amp; Morocco C.M.T. Manufacturing &amp; China Sourcing</h2>
+            <p>Alongside our Dhaka headquarters, Softtex works in C.M.T. manufacturing partnership with <strong>Wasat Group</strong> across Leicester (UK) and Morocco, supported by our China sourcing office.</p>
+          </div>
+
+          <div className="softtex-footprint-grid softtex-footprint-grid-3">
+            {/* UK C.M.T. Factory Card */}
+            <article className="softtex-footprint-card softtex-reveal delay-1">
+              <div className="softtex-footprint-card-header">
+                <span className="softtex-footprint-badge">UK · Wasat Group C.M.T. · SEDEX</span>
+                <h3>Apparel Manufacturing C.M.T. Factory in UK</h3>
+                <p>
+                  We are a Leicester, UK-based SEDEX-approved modern factory with full facilities for production, sampling and packing — built for fast-turnaround UK &amp; European programmes.
+                </p>
+              </div>
+              <div className="softtex-footprint-moq-grid">
+                <div className="softtex-footprint-moq-item">
+                  <span>Catalogue Selection</span>
+                  <strong>MOQ: 300 pcs</strong>
+                  <small>Per style &amp; per colour when selected from our catalogues.</small>
+                </div>
+                <div className="softtex-footprint-moq-item">
+                  <span>O.E.M. Manufacturing</span>
+                  <strong>MOQ: 500 pcs</strong>
+                  <small>Per style — manufactured to your design &amp; packed under your label.</small>
+                </div>
+              </div>
+              <ul className="softtex-footprint-list">
+                <li><Check size={15} aria-hidden="true" /><span>Specialised in Apparel Manufacturing C.M.T. in Leicester, UK</span></li>
+                <li><Check size={15} aria-hidden="true" /><span>Modern machinery, expert workforce &amp; quality packaging</span></li>
+              </ul>
+            </article>
+
+            {/* Morocco C.M.T. Card */}
+            <article className="softtex-footprint-card softtex-reveal delay-2">
+              <div className="softtex-footprint-card-header">
+                <span className="softtex-footprint-badge">Morocco · Wasat Group C.M.T.</span>
+                <h3>Apparel C.M.T. Factory in Morocco</h3>
+                <p>
+                  Nearshore C.M.T. garment manufacturing in Morocco supporting rapid replenishment and competitive European &amp; UK retail lead times.
+                </p>
+              </div>
+              <div className="softtex-footprint-moq-single">
+                <div className="softtex-footprint-moq-item">
+                  <span>Nearshore C.M.T. Programme</span>
+                  <strong>MOQ: 2,000 pcs per style</strong>
+                  <small>Customer supplies Fabric, Trim, Label, Pattern and Sample.</small>
+                </div>
+              </div>
+              <ul className="softtex-footprint-list">
+                <li><Check size={15} aria-hidden="true" /><span>High-quality C.M.T. stitching, finishing &amp; export packing</span></li>
+                <li><Check size={15} aria-hidden="true" /><span>On-time delivery, competitive prices &amp; customer satisfaction</span></li>
+              </ul>
+            </article>
+
+            {/* China Sourcing Office Card */}
+            <article className="softtex-footprint-card softtex-reveal delay-3">
+              <div className="softtex-footprint-card-header">
+                <span className="softtex-footprint-badge softtex-footprint-badge-navy">China · Sourcing Office</span>
+                <h3>Sourcing Office in China for Garments &amp; Filter Fabric</h3>
+                <p>
+                  Our China sourcing office supports ready-made garment procurement alongside industrial technical filtration fabrics supplied to exact buyer specifications.
+                </p>
+              </div>
+              <ul className="softtex-footprint-list softtex-footprint-list-spaced">
+                <li>
+                  <Check size={15} aria-hidden="true" />
+                  <span><strong>Garments Sourcing:</strong> Reliable supplier coordination, fabric sourcing and production follow-up across China.</span>
+                </li>
+                <li>
+                  <Check size={15} aria-hidden="true" />
+                  <span><strong>Centre-Feed Filter Press Cloth:</strong> Square cloth engineered with a reinforced central feed opening for industrial filtration.</span>
+                </li>
+                <li>
+                  <Check size={15} aria-hidden="true" />
+                  <span><strong>Woven Polypropylene Filter Cloth Roll:</strong> Filter fabric supplied in roll form for custom cutting and fabrication.</span>
+                </li>
+              </ul>
+              <Link className="softtex-editorial-solution-link" to="/contact">
+                Enquire about sourcing &amp; filter fabrics <ArrowRight size={14} />
+              </Link>
+            </article>
+          </div>
+
+          {/* Partner Flyer + Workshop Photos Showcase */}
+          <div className="softtex-footprint-showcase softtex-reveal">
+            <div className="softtex-footprint-showcase-left">
+              <div className="softtex-footprint-pillars">
+                <span>SEDEX Approved</span>
+                <span>Modern Machinery</span>
+                <span>Expert Workforce</span>
+                <span>High Quality Production</span>
+                <span>On Time Delivery</span>
+                <span>Competitive Prices</span>
+              </div>
+
+              <div className="softtex-footprint-gallery softtex-footprint-gallery-compact">
+                <figure className="softtex-footprint-photo">
+                  <img src={assetUrl('images/uk-factory/sewing-line.jpg')} alt="Modern sewing production line for sampling and C.M.T. manufacturing" decoding="async" onError={handleImageRetry} />
+                  <figcaption>Modern sewing &amp; sampling floor</figcaption>
+                </figure>
+                <figure className="softtex-footprint-photo">
+                  <img src={assetUrl('images/uk-factory/atelier-team.jpg')} alt="Apparel production and pattern team with measuring tape and shears" decoding="async" onError={handleImageRetry} />
+                  <figcaption>Pattern, cutting &amp; merchandising team</figcaption>
+                </figure>
+                <figure className="softtex-footprint-photo">
+                  <img src={assetUrl('images/uk-factory/workshop-studio.jpg')} alt="Bright and modern garment stitching studio" decoding="async" onError={handleImageRetry} />
+                  <figcaption>Safe, modern stitching environment</figcaption>
+                </figure>
+              </div>
+            </div>
+
+            <div className="softtex-partner-flyer-card">
+              <div className="softtex-partner-flyer-meta">
+                <span>CMT Partner Fact Sheet</span>
+                <strong>Softtex × Wasat Group (UK &amp; Morocco)</strong>
+              </div>
+              <button
+                type="button"
+                className="softtex-partner-flyer-thumb"
+                onClick={() => setShowCmtFlyer(true)}
+                aria-label="Enlarge Wasat Group UK and Morocco CMT Fact Sheet"
+              >
+                <img
+                  src={assetUrl('images/uk-factory/wasat-cmt-flyer.jpg')}
+                  alt="Wasat Group Apparel Manufacturing C.M.T. Factory in UK & Morocco fact sheet"
+                  decoding="async"
+                  onError={handleImageRetry}
+                />
+                <span className="softtex-partner-flyer-zoom">Click to view full fact sheet</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Partnership Callout Strip */}
+          <div className="softtex-partnership-banner softtex-reveal">
+            <div>
+              <span className="softtex-partnership-eyebrow">Strategic C.M.T. Partnership</span>
+              <h3>Seeking Partners with Active Order Books</h3>
+              <p>We are seeking partners who can increase our production per annum and are open to discuss partnership with colleagues who have an Order Book — backed by Softtex &amp; Wasat Group&apos;s UK, Morocco, Bangladesh &amp; China facilities.</p>
+            </div>
+            <Link className="softtex-editorial-button" to="/contact">
+              Discuss Partnership <ArrowRight size={16} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {showCmtFlyer && (
+        <div
+          className="softtex-flyer-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Wasat Group UK and Morocco CMT Fact Sheet"
+          onClick={() => setShowCmtFlyer(false)}
+        >
+          <div className="softtex-flyer-modal-inner" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="softtex-flyer-modal-close"
+              onClick={() => setShowCmtFlyer(false)}
+              aria-label="Close fact sheet preview"
+            >
+              ×
+            </button>
+            <img
+              src={assetUrl('images/uk-factory/wasat-cmt-flyer.jpg')}
+              alt="Wasat Group Apparel Manufacturing C.M.T. Factory in UK & Morocco"
+            />
+          </div>
+        </div>
+      )}
 
       {/* Trusted Worldwide Section: Metrics + Brand Showcase + Certification Emblems */}
       <section className="softtex-editorial-section softtex-editorial-alt" id="trust">
@@ -674,7 +863,7 @@ export default function HomePage() {
                 {[...certificationBadges, ...certificationBadges].map((cert, index) => (
                   <div className="softtex-editorial-cert-big-card" key={`${cert.name}-${index}`}>
                     <div className="softtex-editorial-cert-big-card-logo">
-                      <img src={assetUrl(cert.logo)} alt={cert.name} loading="lazy" />
+                      <img src={assetUrl(cert.logo)} alt={cert.name} decoding="async" onError={handleImageRetry} />
                     </div>
                     <div className="softtex-editorial-cert-big-card-text">
                       <strong>{cert.name}</strong>

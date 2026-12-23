@@ -1301,14 +1301,16 @@ Link {
     line-height: 1.7;
 }
 
-.softtex-public-site h1,
-.softtex-public-site h2,
-.softtex-public-site h3,
-.softtex-public-site h4 {
-    color: var(--editorial-ink);
-    font-family: Newsreader, Georgia, "Times New Roman", serif;
-    font-weight: 400;
-    line-height: 1.15;
+@layer base {
+    .softtex-public-site h1,
+    .softtex-public-site h2,
+    .softtex-public-site h3,
+    .softtex-public-site h4 {
+        color: var(--editorial-ink);
+        font-family: Newsreader, Georgia, "Times New Roman", serif;
+        font-weight: 400;
+        line-height: 1.15;
+    }
 }
 
 .softtex-public-site a:focus-visible,
@@ -9727,6 +9729,380 @@ html, body {
     line-height: 1.6;
     color: var(--editorial-muted, #5d6673);
     margin: 0;
+}
+
+/* Global Manufacturing & Sourcing Footprint Section */
+.softtex-global-footprint {
+    background: #ffffff;
+    border-top: 1px solid var(--editorial-line);
+    border-bottom: 1px solid var(--editorial-line);
+}
+
+.softtex-footprint-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 36px;
+}
+
+.softtex-footprint-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.softtex-footprint-card {
+    background: #faf8f5;
+    border: 1px solid var(--editorial-line);
+    border-radius: 6px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.softtex-footprint-card-header h3 {
+    margin: 12px 0 10px;
+    font-size: 24px;
+    line-height: 1.25;
+    color: var(--editorial-ink);
+}
+
+.softtex-footprint-card-header p {
+    margin: 0;
+    color: var(--editorial-muted);
+    font-size: 14.5px;
+    line-height: 1.65;
+}
+
+.softtex-footprint-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #7c4d1f;
+    background: rgba(152, 100, 47, 0.12);
+    border: 1px solid rgba(152, 100, 47, 0.25);
+    border-radius: 999px;
+}
+
+.softtex-footprint-badge-navy {
+    color: #0f243a;
+    background: rgba(15, 36, 58, 0.08);
+    border-color: rgba(15, 36, 58, 0.2);
+}
+
+.softtex-footprint-moq-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.softtex-footprint-moq-single {
+    display: grid;
+    grid-template-columns: 1fr;
+}
+
+.softtex-footprint-moq-item {
+    background: #ffffff;
+    border: 1px solid var(--editorial-line);
+    border-left: 3px solid var(--editorial-bronze);
+    border-radius: 4px;
+    padding: 14px 16px;
+}
+
+.softtex-footprint-moq-item span {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--editorial-muted);
+}
+
+.softtex-footprint-moq-item strong {
+    display: block;
+    margin: 4px 0;
+    font-size: 16.5px;
+    line-height: 1.25;
+    white-space: nowrap;
+    font-family: Newsreader, Georgia, serif;
+    font-weight: 600;
+    color: var(--editorial-ink);
+}
+
+.softtex-footprint-moq-item small {
+    display: block;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--editorial-muted);
+}
+
+.softtex-footprint-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.softtex-footprint-list-spaced {
+    gap: 14px;
+}
+
+.softtex-footprint-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--editorial-ink);
+}
+
+.softtex-footprint-list li svg {
+    color: var(--editorial-bronze);
+    flex-shrink: 0;
+    margin-top: 4px;
+}
+
+.softtex-footprint-showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(260px, 0.85fr);
+    gap: 24px;
+    align-items: stretch;
+    margin-top: 28px;
+}
+
+.softtex-footprint-showcase-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.softtex-footprint-pillars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.softtex-footprint-pillars span {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--editorial-ink);
+    background: #faf8f5;
+    border: 1px solid var(--editorial-line);
+    border-radius: 999px;
+}
+
+.softtex-footprint-gallery {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 28px;
+}
+
+.softtex-footprint-gallery-compact {
+    margin-top: 0;
+}
+
+.softtex-footprint-photo {
+    margin: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #faf8f5;
+    border: 1px solid var(--editorial-line);
+}
+
+.softtex-footprint-photo img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    object-position: center 25%;
+    display: block;
+    transition: transform 400ms ease;
+}
+
+.softtex-footprint-photo:hover img {
+    transform: scale(1.03);
+}
+
+.softtex-footprint-photo figcaption {
+    padding: 10px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--editorial-ink);
+    background: #faf8f5;
+}
+
+.softtex-partner-flyer-card {
+    background: #faf8f5;
+    border: 1px solid var(--editorial-line);
+    border-radius: 6px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.softtex-partner-flyer-meta span {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--editorial-bronze);
+}
+
+.softtex-partner-flyer-meta strong {
+    display: block;
+    margin-top: 2px;
+    font-size: 14px;
+    color: var(--editorial-ink);
+}
+
+.softtex-partner-flyer-thumb {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--editorial-line);
+    border-radius: 4px;
+    overflow: hidden;
+    background: #ffffff;
+    cursor: pointer;
+    text-align: center;
+}
+
+.softtex-partner-flyer-thumb img {
+    width: 100%;
+    max-height: 290px;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+    transition: transform 350ms ease;
+}
+
+.softtex-partner-flyer-thumb:hover img {
+    transform: scale(1.02);
+}
+
+.softtex-partner-flyer-zoom {
+    display: block;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+    background: #0f243a;
+}
+
+.softtex-flyer-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    background: rgba(9, 14, 26, 0.84);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.softtex-flyer-modal-inner {
+    position: relative;
+    max-width: 680px;
+    max-height: 92vh;
+    background: #ffffff;
+    border-radius: 8px;
+    overflow: auto;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.softtex-flyer-modal-inner img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.softtex-flyer-modal-close {
+    position: sticky;
+    top: 10px;
+    float: right;
+    margin: 10px 10px -44px 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(15, 36, 58, 0.9);
+    color: #ffffff;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.softtex-partnership-banner {
+    margin-top: 28px;
+    background: linear-gradient(135deg, #0f243a 0%, #1a3754 100%);
+    color: #ffffff;
+    border-radius: 6px;
+    padding: 30px 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.softtex-partnership-eyebrow {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #d9ad7c;
+    margin-bottom: 6px;
+}
+
+.softtex-partnership-banner h3 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    color: #ffffff;
+}
+
+.softtex-partnership-banner p {
+    margin: 0;
+    max-width: 680px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #d3dbe6;
+}
+
+@media (max-width: 1120px) {
+    .softtex-footprint-grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .softtex-footprint-showcase {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .softtex-footprint-grid,
+    .softtex-footprint-grid-3,
+    .softtex-footprint-gallery {
+        grid-template-columns: 1fr;
+    }
+    .softtex-footprint-moq-grid {
+        grid-template-columns: 1fr;
+    }
+    .softtex-partnership-banner {
+        padding: 24px;
+    }
 }
 
 

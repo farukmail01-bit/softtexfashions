@@ -656,8 +656,8 @@ class AdminCmsController extends Controller
     public function uploadMedia(Request $request)
     {
         $request->validate([
-            'file' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp,svg,pdf|max:20480',
-            'files.*' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp,svg,pdf|max:20480',
+            'file' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp,pdf|max:10240',
+            'files.*' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp,pdf|max:10240',
         ]);
 
         $uploaded = [];
@@ -674,8 +674,12 @@ class AdminCmsController extends Controller
 
         foreach ($files as $file) {
             $origName = $file->getClientOriginalName();
-            $ext = strtolower($file->getClientOriginalExtension());
-            $nameWithoutExt = Str::slug(pathinfo($origName, PATHINFO_FILENAME));
+            $ext = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension());
+            $allowedExts = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf'];
+            if (!in_array($ext, $allowedExts, true)) {
+                continue;
+            }
+            $nameWithoutExt = Str::slug(pathinfo($origName, PATHINFO_FILENAME)) ?: 'asset';
             $filename = time() . '_' . rand(100, 999) . '_' . $nameWithoutExt . '.' . $ext;
 
             $file->move($uploadDir, $filename);

@@ -23,7 +23,9 @@ class SeoController extends Controller
             ['url' => url('/catalogue/mens'), 'priority' => '0.9', 'changefreq' => 'weekly'],
             ['url' => url('/catalogue/womens'), 'priority' => '0.9', 'changefreq' => 'weekly'],
             ['url' => url('/catalogue/kids'), 'priority' => '0.9', 'changefreq' => 'weekly'],
-            ['url' => url('/catalogue/misc'), 'priority' => '0.7', 'changefreq' => 'monthly'],
+            ['url' => url('/startup-services'), 'priority' => '0.8', 'changefreq' => 'weekly'],
+            ['url' => url('/terms-and-conditions'), 'priority' => '0.6', 'changefreq' => 'monthly'],
+            ['url' => url('/blog'), 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['url' => url('/catalogue/us-polo'), 'priority' => '0.7', 'changefreq' => 'monthly'],
             ['url' => url('/catalogue/rich-cotton'), 'priority' => '0.7', 'changefreq' => 'monthly'],
             ['url' => url('/catalogue/emart'), 'priority' => '0.7', 'changefreq' => 'monthly'],
@@ -35,6 +37,20 @@ class SeoController extends Controller
             ['url' => url('/catalogue/keithhering'), 'priority' => '0.7', 'changefreq' => 'monthly'],
         ];
 
+        if (\Illuminate\Support\Facades\Schema::hasTable('articles')) {
+            $articles = \App\Models\Article::where('status', 'published')->get(['slug', 'updated_at']);
+            foreach ($articles as $article) {
+                if (!empty($article->slug)) {
+                    $pages[] = [
+                        'url' => url('/blog/' . $article->slug),
+                        'priority' => '0.7',
+                        'changefreq' => 'monthly',
+                        'lastmod' => $article->updated_at ? $article->updated_at->format('Y-m-d') : date('Y-m-d'),
+                    ];
+                }
+            }
+        }
+
         $now = date('Y-m-d');
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
@@ -42,7 +58,7 @@ class SeoController extends Controller
         foreach ($pages as $page) {
             $xml .= '  <url>' . "\n";
             $xml .= '    <loc>' . htmlspecialchars($page['url']) . '</loc>' . "\n";
-            $xml .= '    <lastmod>' . $now . '</lastmod>' . "\n";
+            $xml .= '    <lastmod>' . ($page['lastmod'] ?? $now) . '</lastmod>' . "\n";
             $xml .= '    <changefreq>' . $page['changefreq'] . '</changefreq>' . "\n";
             $xml .= '    <priority>' . $page['priority'] . '</priority>' . "\n";
             $xml .= '  </url>' . "\n";
@@ -63,6 +79,7 @@ class SeoController extends Controller
     {
         $content = "User-agent: *\n";
         $content .= "Allow: /\n";
+        $content .= "Disallow: /admin\n";
         $content .= "Disallow: /api/\n";
         $content .= "Disallow: /storage/logs/\n";
         $content .= "\n";

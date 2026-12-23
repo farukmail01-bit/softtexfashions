@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAdmin } from './AdminContext';
+import { sanitizeHtml } from '../utils/sanitizeHtml';
 import {
   Sparkles,
   Plus,
@@ -78,7 +79,7 @@ export default function AdminBlogManager() {
     excerpt: '',
     author: 'Softtex Merchandising & Technical QA Desk',
     author_role: 'Chief Technical Sourcing Lead',
-    cover_image: '/images/hero-bg.jpg',
+    cover_image: '/images/softtex-editorial/hero.jpg',
     tags: 'Apparel Sourcing, Garments Bangladesh, AQL 1.5, FOB Costing',
     seo_score: 95,
     faq_schema: [],
@@ -214,8 +215,8 @@ export default function AdminBlogManager() {
       excerpt: art.excerpt || '',
       author: art.author || 'Softtex Merchandising & Technical QA Desk',
       author_role: art.author_role || 'Chief Technical Sourcing Lead',
-      cover_image: art.featured_image || art.cover_image || '/images/hero-bg.jpg',
-      featured_image: art.featured_image || art.cover_image || '/images/hero-bg.jpg',
+      cover_image: art.featured_image || art.cover_image || '/images/softtex-editorial/hero.jpg',
+      featured_image: art.featured_image || art.cover_image || '/images/softtex-editorial/hero.jpg',
       tags: art.tags || 'Apparel Sourcing, Garments Bangladesh',
       seo_score: art.seo_score || 95,
       faq_schema: parsedFaqs,
@@ -687,7 +688,7 @@ export default function AdminBlogManager() {
                 {editorMode === 'preview' ? (
                   <div
                     className="prose prose-slate max-w-none text-slate-800 text-sm leading-relaxed p-4 rounded-xl bg-slate-50/50 border border-slate-100 max-h-[600px] overflow-y-auto"
-                    dangerouslySetInnerHTML={{ __html: currentArticle.content || '<p class="text-slate-400 italic">No article generated yet. Select a keyword chip above and click "Generate AI SEO Article".</p>' }}
+                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(currentArticle.content) || '<p class="text-slate-400 italic">No article generated yet. Select a keyword chip above and click "Generate AI SEO Article".</p>' }}
                   />
                 ) : (
                   <textarea

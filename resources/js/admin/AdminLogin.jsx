@@ -23,12 +23,6 @@ export default function AdminLogin() {
     }
   };
 
-  const handleFillDemo = () => {
-    setEmail('admin@softtexfashions.com');
-    setPassword('softtex2026');
-    setError('');
-  };
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-amber-50/30 text-slate-800 flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden font-sans">
       {/* Background ambient lighting */}
@@ -108,25 +102,10 @@ export default function AdminLogin() {
             </button>
           </form>
 
-          {/* Quick-fill button for testing convenience */}
-          <div className="mt-6 pt-6 border-t border-slate-100">
-            <div className="flex items-center justify-between text-xs text-slate-500 mb-2.5">
-              <span className="flex items-center gap-1.5 font-semibold text-slate-700">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                MySQL Database Credentials
-              </span>
-              <button
-                type="button"
-                onClick={handleFillDemo}
-                className="text-amber-700 hover:text-amber-800 font-bold cursor-pointer transition-colors"
-              >
-                Auto-Fill Demo
-              </button>
-            </div>
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-mono text-slate-600 space-y-1">
-              <div><span className="text-slate-400">User:</span> admin@softtexfashions.com</div>
-              <div><span className="text-slate-400">Pass:</span> softtex2026</div>
-            </div>
+          {/* Security Notice */}
+          <div className="mt-6 pt-5 border-t border-slate-100 flex items-center justify-center gap-2 text-xs text-slate-500">
+            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>Protected administrator access. Unauthorized attempts are logged.</span>
           </div>
         </div>
 

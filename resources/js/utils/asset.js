@@ -7,7 +7,7 @@ export function assetUrl(path) {
   if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('data:') || path.startsWith('blob:')) {
     return path;
   }
-  let baseUrl = window.__SOFTTEX_BASE_URL__ || window.__SOF値EX_BASE_URL__ || '';
+  let baseUrl = window.__SOFTTEX_BASE_URL__ || '';
   if (!baseUrl && typeof window !== 'undefined') {
     const loc = window.location.pathname;
     const match = loc.match(/^(.*\/public)/);
