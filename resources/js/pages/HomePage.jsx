@@ -629,6 +629,9 @@ export default function HomePage() {
                   <li key={idx}><Check size={15} aria-hidden="true" /><span>{bullet}</span></li>
                 ))}
               </ul>
+              <Link className="softtex-editorial-solution-link softtex-footprint-card-cta" to="/contact">
+                Enquire UK C.M.T. production <ArrowRight size={14} />
+              </Link>
             </article>
 
             {/* Morocco C.M.T. Card */}
@@ -650,10 +653,13 @@ export default function HomePage() {
                   <li key={idx}><Check size={15} aria-hidden="true" /><span>{bullet}</span></li>
                 ))}
               </ul>
+              <Link className="softtex-editorial-solution-link softtex-footprint-card-cta" to="/contact">
+                Enquire Morocco C.M.T. programme <ArrowRight size={14} />
+              </Link>
             </article>
 
             {/* China Sourcing Office Card */}
-            <article className="softtex-footprint-card softtex-reveal delay-3">
+            <article className="softtex-footprint-card softtex-footprint-card-navy softtex-reveal delay-3">
               <div className="softtex-footprint-card-header">
                 <span className="softtex-footprint-badge softtex-footprint-badge-navy">{footprintSec.china_card.badge}</span>
                 <h3>{footprintSec.china_card.title}</h3>
@@ -670,19 +676,33 @@ export default function HomePage() {
                   </li>
                 ))}
               </ul>
-              <Link className="softtex-editorial-solution-link" to={footprintSec.china_card.cta_link || '/contact'}>
+              <Link className="softtex-editorial-solution-link softtex-footprint-card-cta" to={footprintSec.china_card.cta_link || '/contact'}>
                 {footprintSec.china_card.cta_text} <ArrowRight size={14} />
               </Link>
             </article>
           </div>
 
-          {/* Partner Flyer + Workshop Photos Showcase */}
+          {/* Full-Width Capability & Quality Pillars Strip */}
+          <div className="softtex-footprint-pillars-bar softtex-reveal">
+            <div className="softtex-footprint-pillars">
+              {footprintSec.pillars.map((pillar) => (
+                <span key={pillar}>
+                  <Check size={13} aria-hidden="true" />
+                  {pillar}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Balanced Atelier Gallery + Uncropped Partner Fact Sheet Showcase */}
           <div className="softtex-footprint-showcase softtex-reveal">
-            <div className="softtex-footprint-showcase-left">
-              <div className="softtex-footprint-pillars">
-                {footprintSec.pillars.map((pillar) => (
-                  <span key={pillar}>{pillar}</span>
-                ))}
+            <div className="softtex-footprint-atelier-panel">
+              <div className="softtex-footprint-atelier-head">
+                <div>
+                  <span className="softtex-footprint-atelier-kicker">Production &amp; Sampling Floor</span>
+                  <h3>Modern C.M.T. Atelier &amp; Quality Finishing</h3>
+                </div>
+                <span className="softtex-footprint-atelier-tag">Leicester, UK · Morocco · Bangladesh</span>
               </div>
 
               <div className="softtex-footprint-gallery softtex-footprint-gallery-compact">
@@ -711,12 +731,14 @@ export default function HomePage() {
                 onClick={() => setShowCmtFlyer(true)}
                 aria-label="Enlarge CMT Partner Fact Sheet"
               >
-                <img
-                  src={assetUrl(footprintSec.flyer.image)}
-                  alt={footprintSec.flyer.title}
-                  decoding="async"
-                  onError={handleImageRetry}
-                />
+                <div className="softtex-partner-flyer-frame">
+                  <img
+                    src={assetUrl(footprintSec.flyer.image)}
+                    alt={footprintSec.flyer.title}
+                    decoding="async"
+                    onError={handleImageRetry}
+                  />
+                </div>
                 <span className="softtex-partner-flyer-zoom">{footprintSec.flyer.button_label}</span>
               </button>
             </div>
