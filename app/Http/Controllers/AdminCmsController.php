@@ -775,6 +775,11 @@ class AdminCmsController extends Controller
     {
         $count = 0;
         $scanDirs = [
+            'images/uk-factory' => 'uk_morocco_cmt',
+            'images/collections' => 'collections',
+            'images/home-slider' => 'hero_banners',
+            'images/factory' => 'factory_floors',
+            'images/softtex-editorial' => 'editorial',
             'images/buyer' => 'buyer_brands',
             'images/certificatelogos' => 'certifications',
             'images/mens' => 'products_mens',

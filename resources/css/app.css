@@ -10105,6 +10105,17 @@ html, body {
     }
 }
 
+.softtex-terms-hero .softtex-editorial-button-outline {
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.35) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+}
+
+.softtex-terms-hero .softtex-editorial-button-outline:hover {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+}
+
 
 
 

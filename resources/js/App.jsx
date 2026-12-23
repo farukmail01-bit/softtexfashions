@@ -131,6 +131,7 @@ function AppContent() {
             <Route path="/compliance" element={<CompliancePage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/terms-conditions" element={<TermsPage />} />
+            <Route path="/terms-and-conditions" element={<TermsPage />} />
             <Route path="/contact" element={<ContactPage />} />
 
             {/* Sourcing Intelligence Blog */}

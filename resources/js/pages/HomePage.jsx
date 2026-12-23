@@ -1,188 +1,15 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ArrowDownToLine, Check, ChevronLeft, ChevronRight, Clock, Globe, Layers, ShieldCheck, Sparkles, SlidersHorizontal, Zap } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ArrowDownToLine, Check, ChevronLeft, ChevronRight, Clock, Globe, Layers, ShieldCheck, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { assetUrl } from '../utils/asset';
+import { HOME_DEFAULTS } from '../data/homeDefaults';
 
-const solutionCards = [
-  {
-    title: 'Product Development & Sampling',
-    description: 'From design brief to proto samples: pattern grading, fabric sourcing, trim development, and rapid fit revisions in 5-7 days.',
-    image: 'images/collections/product-development-sampling.jpg',
-    tag: 'Design & Lab',
-    link: '/startup-services',
-  },
-  {
-    title: 'Apparel Sourcing & Merchandising',
-    description: 'Direct factory matching across our network of 230+ audited manufacturing facilities in Bangladesh for optimal FOB pricing and capacity.',
-    image: 'images/collections/woven-shirts-collection.jpg',
-    tag: 'Sourcing Bridge',
-    link: '/startup-services',
-  },
-  {
-    title: 'Quality Assurance & Inspection',
-    description: 'Rigorous 3-tier inspection protocol: Pre-production, In-line, and Final Random Inspection per strict AQL 1.5 / 2.5 standards.',
-    image: 'images/collections/quality-assurance-inspection.jpg',
-    tag: 'Zero Defects',
-    link: '/startup-services',
-  },
-  {
-    title: 'Production Tracking & Export Logistics',
-    description: 'Proactive T&A scheduling, daily milestone updates, shipping documentation, and reliable global container freight export.',
-    image: 'images/factory/sewing-garment.jpg',
-    tag: 'Global Delivery',
-    link: '/startup-services',
-  },
+const benchmarkIcons = [
+  <Layers key="layers" size={20} />,
+  <Clock key="clock" size={20} />,
+  <ShieldCheck key="shield" size={20} />,
+  <Globe key="globe" size={20} />,
 ];
-
-const productCollections = [
-  {
-    title: 'Woven Shirts & Tops',
-    category: 'Woven Wear',
-    image: 'images/collections/woven-shirts-collection.jpg',
-    path: '/catalogue/mens',
-    count: '120+ Styles',
-    description: 'Poplin, oxford, linen blends & tailored formal/casual shirts.',
-  },
-  {
-    title: 'Knitwear & Polos',
-    category: 'Knitwear',
-    image: 'images/collections/knitwear-polos-collection.jpg',
-    path: '/catalogue/womens',
-    count: '100+ Styles',
-    description: '100% combed cotton jersey tees, piqués & fleece hoodies.',
-  },
-  {
-    title: 'Denim & Bottoms',
-    category: 'Denim & Casuals',
-    image: 'images/collections/denim-bottoms-collection.jpg',
-    path: '/catalogue/mens',
-    count: '80+ Styles',
-    description: '10-14oz authentic ring denim, stretches & washed chinos.',
-  },
-  {
-    title: 'Jackets & Outerwear',
-    category: 'Outerwear',
-    image: 'images/factory/slider-one.b923b4732b89d937bdaf.jpg',
-    path: '/catalogue/mens',
-    count: '45+ Styles',
-    description: 'Technical field jackets, windbreakers & lightweight puffers.',
-  },
-  {
-    title: 'Children & Babywear',
-    category: 'Kidswear',
-    image: 'images/collections/children-babywear-collection.jpg',
-    path: '/catalogue/kids',
-    count: '78+ Styles',
-    description: 'Safe, nickel-free, OEKO-TEX certified infant & youth apparel.',
-  },
-];
-
-const operationalBenchmarks = [
-  {
-    icon: <Layers size={20} />,
-    title: '1.8M+ Units / Month',
-    subtitle: 'Production Capacity',
-    desc: 'Scalable production capacity across 230+ audited partner units in Dhaka, Gazipur & Narayanganj industrial zones.',
-  },
-  {
-    icon: <Clock size={20} />,
-    title: '5 - 7 Working Days',
-    subtitle: 'Proto Sampling',
-    desc: 'Dedicated rapid development atelier for proto patterns, strike-offs, lab dips and size-sets before bulk commitment.',
-  },
-  {
-    icon: <ShieldCheck size={20} />,
-    title: 'AQL 1.5 / 2.5 Level II',
-    subtitle: 'Quality Benchmark',
-    desc: 'Stationed QA inspectors enforce 100% 4-point fabric inspection, inline audits, and final needle detection.',
-  },
-  {
-    icon: <Globe size={20} />,
-    title: '17+ Export Destinations',
-    subtitle: 'Global Logistics',
-    desc: 'Direct maritime export via Chittagong Sea Port and expedited air cargo from Hazrat Shahjalal International (DAC).',
-  },
-];
-
-const certificationBadges = [
-  { name: 'ACCORD / RSC', logo: 'images/certificatelogos/accord-logo.png', desc: 'Building & Fire Safety' },
-  { name: 'BSCI', logo: 'images/certificatelogos/bsci-logo.png', desc: 'Social Compliance' },
-  { name: 'OEKO-TEX 100', logo: 'images/certificatelogos/cit-logo.png', desc: 'Harmful Substance Free' },
-  { name: 'GOTS', logo: 'images/certificatelogos/gots-log.png', desc: 'Global Organic Textile' },
-  { name: 'OCS', logo: 'images/certificatelogos/ocs-logo.jpg', desc: 'Organic Content Standard' },
-  { name: 'RCS', logo: 'images/certificatelogos/rcs-logo.jpg', desc: 'Recycled Claim Standard' },
-  { name: 'SEDEX SMETA', logo: 'images/certificatelogos/sedex-logo.png', desc: 'Ethical Trade Audits' },
-  { name: 'WRAP', logo: 'images/certificatelogos/wrap-logo.png', desc: 'Worldwide Responsible' },
-  { name: 'C-TPAT', logo: 'images/certificatelogos/ctpat.jpg', desc: 'Supply Chain Security' },
-  { name: 'SGS', logo: 'images/certificatelogos/sgs-logo.png', desc: 'Quality Verification' },
-];
-
-const categories = [
-  { title: 'Women', path: '/catalogue/womens', tone: 'women' },
-  { title: 'Men', path: '/catalogue/mens', tone: 'men' },
-  { title: 'Children', path: '/catalogue/kids', tone: 'children' },
-];
-
-const processSteps = [
-  ['01', 'Understand your brief', 'We discuss your product requirements, target market, target FOB price, GSM, and fabric specifications.'],
-  ['02', 'Source the right partners', 'We match each style with specialized, compliant manufacturing units possessing required certifications.'],
-  ['03', 'Develop and approve samples', 'We coordinate proto samples, lab dips, strike-offs, fit adjustments, and size-sets until complete approval.'],
-  ['04', 'Monitor quality and shipment', 'We conduct inline audits, pre-shipment AQL 1.5 inspections, and coordinate freight forwarding to destination.'],
-];
-
-const heroSlides = [
-  {
-    path: 'images/home-slider/linen-fashion-editorial.jpg',
-    alt: 'Minimalist linen fashion editorial',
-    hasOverlayText: true,
-    eyebrow: 'SOFTTEX FASHIONS WEAR LIMITED',
-    headline: <>Quality in Every Detail.<em>Made for Global Markets.</em></>,
-    description: 'Thoughtful product development, quality assurance and production coordination for international fashion brands & emerging labels.',
-    primaryBtn: { text: 'Explore our capabilities', to: '/services' },
-    secondaryBtn: { text: 'Start a conversation', to: '/contact' },
-    values: ['Reliable sourcing', 'Quality focused', 'Start-up friendly'],
-  },
-  {
-    path: 'images/home-slider/softtex-buying-house-meeting.jpg',
-    alt: 'Softtex apparel buying house team reviewing designs and production plans',
-    hasOverlayText: false,
-  },
-  {
-    path: 'images/home-slider/softtex-fashions-global-garment-manufacturing-banner.jpg',
-    alt: 'Softtex Fashions Global Garment Manufacturing Banner',
-    hasOverlayText: false,
-  },
-  {
-    path: 'images/home-slider/softtex-fashions-quality-in-every-stitch.jpg',
-    alt: 'Softtex Fashions Quality in Every Stitch',
-    hasOverlayText: false,
-  },
-  {
-    path: 'images/home-slider/fashion-atelier.jpg',
-    alt: 'Sunlit fashion atelier and clothing design workspace',
-    hasOverlayText: true,
-    eyebrow: 'START-UP & EMERGING BRANDS ACCELERATOR',
-    headline: <>Launch Your Fashion Brand.<em>Start-Up Support &amp; Low MOQs.</em></>,
-    description: 'Dedicated incubation for emerging fashion labels: flexible MOQs from 200 pcs, proto sampling in 5-7 days, free tech-pack reviews, and end-to-end guidance from sketch to bulk shipment.',
-    primaryBtn: { text: 'Explore Start-Up Services', to: '/startup-services' },
-    secondaryBtn: { text: 'Request Low-MOQ Quote', to: '/contact' },
-    values: ['Low MOQ from 200 pcs', '5-7 Days Sampling', 'Tech-Pack Assistance'],
-  },
-];
-
-const trustNames = {
-  buyers: ['U.S. Polo Assn.', 'Eddie Bauer', 'Emart', 'Forever 21', 'Guess', 'Hard Rock', 'Head', 'Home Plus', 'Joy Rich', 'Keith Haring', 'Rich Cotton', 'Skechers', 'Tesco'],
-  standards: ['ACCORD', 'BSCI', 'OEKO-TEX', 'C-TPAT', 'GOTS', 'OCS', 'RCS', 'SEDEX', 'SGS', 'WRAP'],
-};
-
-function DocumentIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M6 3h8l4 4v14H6z" />
-      <path d="M14 3v4h4M9 13h6M9 17h6" />
-    </svg>
-  );
-}
 
 function ServiceIcon({ type }) {
   const paths = {
@@ -207,6 +34,128 @@ export default function HomePage() {
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
 
+  const sections = pageData?.sections_data || {};
+
+  const startupPill = {
+    ...HOME_DEFAULTS.startup_pill,
+    ...(sections.startup_pill || {}),
+  };
+
+  const heroSlides = Array.isArray(sections.editorial_hero_slides) && sections.editorial_hero_slides.length > 0
+    ? sections.editorial_hero_slides
+    : HOME_DEFAULTS.editorial_hero_slides;
+
+  const solutionsSec = {
+    ...HOME_DEFAULTS.editorial_solutions,
+    ...(sections.editorial_solutions || {}),
+    cards: Array.isArray(sections.editorial_solutions?.cards) && sections.editorial_solutions.cards.length > 0
+      ? sections.editorial_solutions.cards
+      : HOME_DEFAULTS.editorial_solutions.cards,
+    startup_banner: {
+      ...HOME_DEFAULTS.editorial_solutions.startup_banner,
+      ...(sections.editorial_solutions?.startup_banner || {}),
+    },
+  };
+
+  const collectionsSec = {
+    ...HOME_DEFAULTS.editorial_collections,
+    ...(sections.editorial_collections || {}),
+    items: Array.isArray(sections.editorial_collections?.items) && sections.editorial_collections.items.length > 0
+      ? sections.editorial_collections.items
+      : HOME_DEFAULTS.editorial_collections.items,
+  };
+
+  const processSec = {
+    ...HOME_DEFAULTS.editorial_process,
+    ...(sections.editorial_process || {}),
+    steps: Array.isArray(sections.editorial_process?.steps) && sections.editorial_process.steps.length > 0
+      ? sections.editorial_process.steps
+      : HOME_DEFAULTS.editorial_process.steps,
+  };
+
+  const qualitySec = {
+    ...HOME_DEFAULTS.editorial_quality,
+    ...(sections.editorial_quality || {}),
+    badges: Array.isArray(sections.editorial_quality?.badges) && sections.editorial_quality.badges.length > 0
+      ? sections.editorial_quality.badges
+      : HOME_DEFAULTS.editorial_quality.badges,
+    images: Array.isArray(sections.editorial_quality?.images) && sections.editorial_quality.images.length > 0
+      ? sections.editorial_quality.images
+      : HOME_DEFAULTS.editorial_quality.images,
+  };
+
+  const capabilitiesSec = {
+    ...HOME_DEFAULTS.editorial_capabilities,
+    ...(sections.editorial_capabilities || {}),
+    items: Array.isArray(sections.editorial_capabilities?.items) && sections.editorial_capabilities.items.length > 0
+      ? sections.editorial_capabilities.items
+      : HOME_DEFAULTS.editorial_capabilities.items,
+  };
+
+  const gf = sections.global_footprint || {};
+  const gfDefaults = HOME_DEFAULTS.global_footprint;
+  const footprintSec = {
+    ...gfDefaults,
+    ...gf,
+    uk_card: {
+      ...gfDefaults.uk_card,
+      ...(gf.uk_card || {}),
+      bullets: Array.isArray(gf.uk_card?.bullets) && gf.uk_card.bullets.length > 0
+        ? gf.uk_card.bullets
+        : gfDefaults.uk_card.bullets,
+    },
+    morocco_card: {
+      ...gfDefaults.morocco_card,
+      ...(gf.morocco_card || {}),
+      bullets: Array.isArray(gf.morocco_card?.bullets) && gf.morocco_card.bullets.length > 0
+        ? gf.morocco_card.bullets
+        : gfDefaults.morocco_card.bullets,
+    },
+    china_card: {
+      ...gfDefaults.china_card,
+      ...(gf.china_card || {}),
+      bullets: Array.isArray(gf.china_card?.bullets) && gf.china_card.bullets.length > 0
+        ? gf.china_card.bullets
+        : gfDefaults.china_card.bullets,
+    },
+    pillars: Array.isArray(gf.pillars) && gf.pillars.length > 0 ? gf.pillars : gfDefaults.pillars,
+    photos: Array.isArray(gf.photos) && gf.photos.length > 0 ? gf.photos : gfDefaults.photos,
+    flyer: { ...gfDefaults.flyer, ...(gf.flyer || {}) },
+    partnership_banner: { ...gfDefaults.partnership_banner, ...(gf.partnership_banner || {}) },
+  };
+
+  const trustSec = {
+    ...HOME_DEFAULTS.editorial_trust,
+    ...(sections.editorial_trust || {}),
+  };
+
+  const ctaSec = {
+    ...HOME_DEFAULTS.editorial_cta,
+    ...(sections.editorial_cta || {}),
+  };
+
+  const cmsCounters = Array.isArray(sections.counter_section?.counters)
+    ? sections.counter_section.counters
+    : [];
+  const counters = [
+    { value: cmsCounters[0]?.value || '100+', label: (cmsCounters[0]?.title && cmsCounters[0].title !== 'Catagories') ? cmsCounters[0].title : 'Garment categories' },
+    { value: cmsCounters[1]?.value || '5+', label: (cmsCounters[1]?.title && cmsCounters[1].title !== 'Years') ? cmsCounters[1].title : 'Years of experience' },
+    { value: cmsCounters[2]?.value || '230+', label: (cmsCounters[2]?.title && cmsCounters[2].title !== 'Assigned') ? cmsCounters[2].title : 'Manufacturing units' },
+    { value: cmsCounters[3]?.value || '17+', label: (cmsCounters[3]?.title && cmsCounters[3].title !== 'Associated') ? cmsCounters[3].title : 'Associated countries' },
+  ];
+
+  const certificationBadges = Array.isArray(sections.cert_logos) && sections.cert_logos.length > 0
+    ? sections.cert_logos.map((c) => ({
+        name: c.name,
+        logo: c.img || c.logo,
+        desc: c.desc || 'Certified Standard',
+      }))
+    : HOME_DEFAULTS.cert_logos.map((c) => ({
+        name: c.name,
+        logo: c.img,
+        desc: c.desc,
+      }));
+
   const handleImageRetry = (event) => {
     const img = event.currentTarget;
     if (img.dataset.retried) return;
@@ -217,6 +166,9 @@ export default function HomePage() {
       img.src = src + (src.includes('?') ? '&' : '?') + 'retry=1';
     }, 350);
   };
+
+  const safeSlideIndex = activeHeroSlide < heroSlides.length ? activeHeroSlide : 0;
+  const currentSlide = heroSlides[safeSlideIndex] || heroSlides[0];
 
   const changeHeroSlide = (direction) => {
     setHeroSlideDirection(direction);
@@ -249,9 +201,8 @@ export default function HomePage() {
     }
   };
 
-  // Robust, uninterrupted Auto-Rotation: advances every 4.2 seconds
   useEffect(() => {
-    if (isHeroControlsHovered) return undefined;
+    if (isHeroControlsHovered || heroSlides.length <= 1) return undefined;
 
     const timer = window.setInterval(() => {
       setHeroSlideDirection('next');
@@ -259,7 +210,7 @@ export default function HomePage() {
     }, 4200);
 
     return () => window.clearInterval(timer);
-  }, [isHeroControlsHovered, activeHeroSlide]);
+  }, [isHeroControlsHovered, activeHeroSlide, heroSlides.length]);
 
   useEffect(() => {
     if (previousHeroSlide.current === activeHeroSlide) return;
@@ -277,7 +228,6 @@ export default function HomePage() {
     );
   }, [activeHeroSlide, heroSlideDirection]);
 
-  // Universal GPU-accelerated Scroll Reveal Observer
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.querySelectorAll('.softtex-reveal, .softtex-reveal-scale, .softtex-reveal-left, .softtex-reveal-right')
@@ -308,12 +258,12 @@ export default function HomePage() {
     let active = true;
 
     fetch(`${base}/api/cms/pages/home`)
-      .then((response) => response.ok ? response.json() : null)
+      .then((response) => (response.ok ? response.json() : null))
       .then((result) => {
         if (active && result?.page) setPageData(result.page);
       })
       .catch(() => {
-        // The curated copy remains available when the optional CMS request fails.
+        // Curated defaults remain available when offline or unseeded.
       });
 
     return () => {
@@ -321,85 +271,78 @@ export default function HomePage() {
     };
   }, []);
 
-  const sections = pageData?.sections_data || {};
-  const cmsCounters = Array.isArray(sections.counter_section?.counters)
-    ? sections.counter_section.counters
-    : [];
-  const counters = [
-    { value: cmsCounters[0]?.value || '100+', label: 'Garment categories' },
-    { value: cmsCounters[1]?.value || '5+', label: 'Years of experience' },
-    { value: cmsCounters[2]?.value || '230+', label: 'Manufacturing units' },
-    { value: cmsCounters[3]?.value || '17+', label: 'Associated countries' },
-  ];
-
   return (
     <div className="softtex-home-page softtex-editorial-home">
       <section
-        className={`softtex-editorial-hero softtex-editorial-hero-fullscreen ${!heroSlides[activeHeroSlide]?.hasOverlayText ? 'is-pure-banner' : ''}`}
+        className={`softtex-editorial-hero softtex-editorial-hero-fullscreen ${!currentSlide?.hasOverlayText ? 'is-pure-banner' : ''}`}
         aria-labelledby="home-heading"
         aria-roledescription="carousel"
         aria-label="Softtex fashion highlights"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        {/* Full-bleed background slider layer spanning 100% of the hero section */}
+        {/* Full-bleed background slider layer */}
         <div className="softtex-editorial-hero-bg-layer" aria-hidden="true">
           {heroSlides.map((slide, index) => (
             <div
-              key={slide.path}
-              className={`softtex-editorial-hero-bg-slide ${index === activeHeroSlide ? 'active' : ''}`}
+              key={`${slide.path}-${index}`}
+              className={`softtex-editorial-hero-bg-slide ${index === safeSlideIndex ? 'active' : ''}`}
               style={{ backgroundImage: `url(${assetUrl(slide.path)})` }}
             />
           ))}
-          {heroSlides[activeHeroSlide]?.hasOverlayText && (
+          {currentSlide?.hasOverlayText && (
             <div className="softtex-editorial-hero-overlay" />
           )}
         </div>
 
-        {/* Floating Start-Up Quick Link Pill (Desktop) */}
+        {/* Floating Start-Up Quick Link Pill */}
         <Link
-          to="/startup-services"
+          to={startupPill.link || '/startup-services'}
           className="softtex-hero-startup-pill"
           aria-label="Start-Up & Emerging Brands Support - Learn More"
         >
           <span className="softtex-startup-dot" />
-          <span className="softtex-startup-text">Start-Up Support: Low MOQs from 200 pcs</span>
+          <span className="softtex-startup-text">{startupPill.text}</span>
           <ArrowRight size={13} aria-hidden="true" />
         </Link>
 
         {/* Foreground Content */}
         <div className="softtex-editorial-wrap softtex-editorial-hero-inner">
-          {heroSlides[activeHeroSlide]?.hasOverlayText ? (
+          {currentSlide?.hasOverlayText ? (
             <div
               ref={heroGridRef}
               className="softtex-editorial-hero-copy"
               aria-live="polite"
             >
               <p className="softtex-editorial-eyebrow softtex-editorial-eyebrow-left">
-                {heroSlides[activeHeroSlide].eyebrow || 'SOFTTEX FASHIONS WEAR LIMITED'}
+                {currentSlide.eyebrow || 'SOFTTEX FASHIONS WEAR LIMITED'}
               </p>
-              <h1 id="home-heading">{heroSlides[activeHeroSlide].headline}</h1>
-              <p className="softtex-editorial-lead">{heroSlides[activeHeroSlide].description}</p>
+              <h1 id="home-heading">
+                {currentSlide.headlineLead || 'Quality in Every Detail.'}
+                {currentSlide.headlineAccent ? <em>{currentSlide.headlineAccent}</em> : null}
+              </h1>
+              <p className="softtex-editorial-lead">{currentSlide.description}</p>
               <div className="softtex-editorial-actions">
                 <Link
                   className="softtex-editorial-button"
-                  to={heroSlides[activeHeroSlide].primaryBtn?.to || '/services'}
+                  to={currentSlide.primaryBtnLink || '/services'}
                 >
-                  {heroSlides[activeHeroSlide].primaryBtn?.text || 'Explore our capabilities'} <ArrowRight size={16} />
+                  {currentSlide.primaryBtnText || 'Explore our capabilities'} <ArrowRight size={16} />
                 </Link>
                 <Link
                   className="softtex-editorial-button softtex-editorial-button-outline"
-                  to={heroSlides[activeHeroSlide].secondaryBtn?.to || '/contact'}
+                  to={currentSlide.secondaryBtnLink || '/contact'}
                 >
-                  {heroSlides[activeHeroSlide].secondaryBtn?.text || 'Start a conversation'}
+                  {currentSlide.secondaryBtnText || 'Start a conversation'}
                 </Link>
               </div>
               <div className="softtex-editorial-values" aria-label="Our commitments">
-                {heroSlides[activeHeroSlide].values?.map((val) => (
+                {(Array.isArray(currentSlide.values) && currentSlide.values.length > 0
+                  ? currentSlide.values
+                  : ['Reliable sourcing', 'Quality focused', 'Start-up friendly']
+                ).map((val) => (
                   <span key={val}>{val}</span>
-                )) || (
-                  <><span>Reliable sourcing</span><span>Quality focused</span><span>Start-up friendly</span></>
-                )}
+                ))}
               </div>
             </div>
           ) : (
@@ -424,12 +367,12 @@ export default function HomePage() {
                 {heroSlides.map((slide, index) => (
                   <button
                     type="button"
-                    key={slide.path}
-                    className={index === activeHeroSlide ? 'active' : ''}
+                    key={`${slide.path}-${index}`}
+                    className={index === safeSlideIndex ? 'active' : ''}
                     aria-label={`Show hero slide ${index + 1}`}
-                    aria-current={index === activeHeroSlide ? 'true' : undefined}
+                    aria-current={index === safeSlideIndex ? 'true' : undefined}
                     onClick={() => {
-                      setHeroSlideDirection(index > activeHeroSlide ? 'next' : 'prev');
+                      setHeroSlideDirection(index > safeSlideIndex ? 'next' : 'prev');
                       setActiveHeroSlide(index);
                     }}
                   />
@@ -458,25 +401,25 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Comprehensive Apparel Solutions (Photographic 4-Card Grid from Mockup 1) */}
+      {/* Comprehensive Apparel Solutions */}
       <section className="softtex-editorial-section" id="solutions">
         <div className="softtex-editorial-wrap">
           <div className="softtex-editorial-heading softtex-reveal">
-            <p className="softtex-editorial-eyebrow">Our services</p>
-            <h2>Comprehensive Apparel Solutions</h2>
-            <p>End-to-end supply chain execution from initial tech pack development to compliant factory manufacturing and global export.</p>
+            <p className="softtex-editorial-eyebrow">{solutionsSec.eyebrow}</p>
+            <h2>{solutionsSec.title}</h2>
+            <p>{solutionsSec.subtitle}</p>
           </div>
           <div className="softtex-editorial-solutions-grid">
-            {solutionCards.map((card, idx) => (
-              <article className={`softtex-editorial-solution-card softtex-reveal delay-${idx + 1}`} key={card.title}>
+            {solutionsSec.cards.map((card, idx) => (
+              <article className={`softtex-editorial-solution-card softtex-reveal delay-${(idx % 4) + 1}`} key={`${card.title}-${idx}`}>
                 <div className="softtex-editorial-solution-img-wrap">
-                  <img src={assetUrl(card.image)} alt={card.title} loading="lazy" />
+                  <img src={assetUrl(card.image)} alt={card.title} decoding="async" onError={handleImageRetry} />
                   <span className="softtex-editorial-solution-tag">{card.tag}</span>
                 </div>
                 <div className="softtex-editorial-solution-body">
                   <h3>{card.title}</h3>
                   <p>{card.description}</p>
-                  <Link className="softtex-editorial-solution-link" to={card.link}>
+                  <Link className="softtex-editorial-solution-link" to={card.link || '/startup-services'}>
                     Learn more <ArrowRight size={14} />
                   </Link>
                 </div>
@@ -489,33 +432,31 @@ export default function HomePage() {
             <div className="softtex-startup-banner-content">
               <span className="softtex-startup-banner-badge">
                 <Zap size={13} />
-                <span>Start-Up &amp; Emerging Brands Accelerator</span>
+                <span>{solutionsSec.startup_banner.badge}</span>
               </span>
-              <h3 className="softtex-startup-banner-title">Launching a New Apparel Label? Start with 500-Piece MOQs</h3>
-              <p className="softtex-startup-banner-text">
-                Enterprise factory-gate pricing, 5-7 day rapid sampling, and on-site AQL 1.5 inspection without the traditional 3,000+ unit barriers.
-              </p>
+              <h3 className="softtex-startup-banner-title">{solutionsSec.startup_banner.title}</h3>
+              <p className="softtex-startup-banner-text">{solutionsSec.startup_banner.text}</p>
             </div>
-            <Link className="softtex-startup-banner-cta" to="/startup-services">
-              Explore Start-Up Services <ArrowRight size={14} />
+            <Link className="softtex-startup-banner-cta" to={solutionsSec.startup_banner.cta_link || '/startup-services'}>
+              {solutionsSec.startup_banner.cta_text} <ArrowRight size={14} />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Versatile Collections for Global Markets (Photographic Category Grid from Mockup 1 & 2) */}
+      {/* Versatile Collections for Global Markets */}
       <section className="softtex-editorial-section softtex-editorial-alt" id="products">
         <div className="softtex-editorial-wrap">
           <div className="softtex-editorial-heading softtex-reveal">
-            <p className="softtex-editorial-eyebrow">Our product range</p>
-            <h2>Versatile Collections for Global Markets</h2>
-            <p>A comprehensive portfolio of sustainably sourced apparel engineered for durability, exact fit, and international retail compliance.</p>
+            <p className="softtex-editorial-eyebrow">{collectionsSec.eyebrow}</p>
+            <h2>{collectionsSec.title}</h2>
+            <p>{collectionsSec.subtitle}</p>
           </div>
           <div className="softtex-editorial-photo-collections-grid">
-            {productCollections.map((col, idx) => (
-              <Link className={`softtex-editorial-photo-collection-card softtex-reveal delay-${(idx % 4) + 1}`} key={col.title} to={col.path}>
+            {collectionsSec.items.map((col, idx) => (
+              <Link className={`softtex-editorial-photo-collection-card softtex-reveal delay-${(idx % 4) + 1}`} key={`${col.title}-${idx}`} to={col.path || '/catalogue/womens'}>
                 <div className="softtex-editorial-photo-collection-thumb">
-                  <img src={assetUrl(col.image)} alt={col.title} loading="lazy" />
+                  <img src={assetUrl(col.image)} alt={col.title} decoding="async" onError={handleImageRetry} />
                   <span className="softtex-editorial-photo-collection-count">{col.count}</span>
                 </div>
                 <div className="softtex-editorial-photo-collection-body">
@@ -564,7 +505,7 @@ export default function HomePage() {
                 className="softtex-editorial-button"
                 style={{ fontSize: '12px', padding: '10px 16px', textDecoration: 'none' }}
               >
-                <ArrowDownToLine size={15} /> Women's PDF (1.75 MB)
+                <ArrowDownToLine size={15} /> Women&apos;s PDF (1.75 MB)
               </a>
               <a
                 href={assetUrl('pdf/Softtex_Fashions_Wear_Limited_Mens.pdf')}
@@ -572,7 +513,7 @@ export default function HomePage() {
                 className="softtex-editorial-button"
                 style={{ fontSize: '12px', padding: '10px 16px', textDecoration: 'none' }}
               >
-                <ArrowDownToLine size={15} /> Men's PDF (1.48 MB)
+                <ArrowDownToLine size={15} /> Men&apos;s PDF (1.48 MB)
               </a>
               <a
                 href={assetUrl('pdf/Softtex_Fashions_Wear_Limited_Kids.pdf')}
@@ -580,27 +521,27 @@ export default function HomePage() {
                 className="softtex-editorial-button"
                 style={{ fontSize: '12px', padding: '10px 16px', textDecoration: 'none' }}
               >
-                <ArrowDownToLine size={15} /> Children's PDF (902 KB)
+                <ArrowDownToLine size={15} /> Children&apos;s PDF (902 KB)
               </a>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Process Section: From First Brief to Final Shipment */}
+      {/* Process Section */}
       <section className="softtex-editorial-section softtex-editorial-process-section" id="process">
         <div className="softtex-editorial-wrap">
           <div className="softtex-editorial-heading softtex-reveal">
-            <p className="softtex-editorial-eyebrow">Our process</p>
-            <h2>From First Brief to Final Shipment</h2>
-            <p>A structured, milestone-driven sourcing workflow ensuring complete transparency, cost efficiency, and on-time delivery.</p>
+            <p className="softtex-editorial-eyebrow">{processSec.eyebrow}</p>
+            <h2>{processSec.title}</h2>
+            <p>{processSec.subtitle}</p>
           </div>
           <div className="softtex-editorial-process-grid">
-            {processSteps.map(([number, title, description], idx) => (
-              <article key={number} className={`softtex-reveal delay-${idx + 1}`}>
-                <span className="softtex-editorial-step-number">{number}</span>
-                <h3>{title}</h3>
-                <p>{description}</p>
+            {processSec.steps.map((step, idx) => (
+              <article key={`${step.number}-${idx}`} className={`softtex-reveal delay-${(idx % 4) + 1}`}>
+                <span className="softtex-editorial-step-number">{step.number}</span>
+                <h3>{step.title}</h3>
+                <p>{step.description}</p>
               </article>
             ))}
           </div>
@@ -611,20 +552,24 @@ export default function HomePage() {
       <section className="softtex-editorial-section softtex-editorial-alt" id="quality">
         <div className="softtex-editorial-wrap softtex-editorial-quality-grid">
           <div className="softtex-reveal-left">
-            <p className="softtex-editorial-eyebrow softtex-editorial-eyebrow-left">Quality &amp; responsible sourcing</p>
-            <h2>Quality is built into every step.</h2>
-            <p>We believe consistent quality comes from clear technical specifications, inline monitoring, and statistically verified inspections. Our on-site QA team enforces AQL 1.5 / 2.5 standards so zero substandard goods leave the factory floor.</p>
+            <p className="softtex-editorial-eyebrow softtex-editorial-eyebrow-left">{qualitySec.eyebrow}</p>
+            <h2>{qualitySec.title}</h2>
+            <p>{qualitySec.description}</p>
             <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginTop: '16px', marginBottom: '24px' }}>
-              <span style={{ fontSize: '11px', fontWeight: 650, color: 'var(--editorial-bronze)', border: '1px solid var(--editorial-line)', padding: '5px 10px', background: '#fff' }}>• 4-Point Fabric Inspection</span>
-              <span style={{ fontSize: '11px', fontWeight: 650, color: 'var(--editorial-bronze)', border: '1px solid var(--editorial-line)', padding: '5px 10px', background: '#fff' }}>• AQL 1.5 / 2.5 Level II</span>
-              <span style={{ fontSize: '11px', fontWeight: 650, color: 'var(--editorial-bronze)', border: '1px solid var(--editorial-line)', padding: '5px 10px', background: '#fff' }}>• 100% Needle Detection</span>
+              {qualitySec.badges.map((badge) => (
+                <span key={badge} style={{ fontSize: '11px', fontWeight: 650, color: 'var(--editorial-bronze)', border: '1px solid var(--editorial-line)', padding: '5px 10px', background: '#fff' }}>
+                  • {badge}
+                </span>
+              ))}
             </div>
-            <Link className="softtex-editorial-button" to="/quality">Learn about our quality process <ArrowRight size={16} /></Link>
+            <Link className="softtex-editorial-button" to={qualitySec.cta_link || '/quality'}>
+              {qualitySec.cta_text} <ArrowRight size={16} />
+            </Link>
           </div>
           <div className="softtex-editorial-quality-collage softtex-reveal-right">
-            <img src={assetUrl('images/collections/quality-assurance-inspection.jpg')} alt="Garment quality inspection" decoding="async" onError={handleImageRetry} />
-            <img src={assetUrl('images/factory/sewing-garment.jpg')} alt="Garment production floor" decoding="async" onError={handleImageRetry} />
-            <img src={assetUrl('images/collections/woven-shirts-collection.jpg')} alt="Apparel fabric swatches" decoding="async" onError={handleImageRetry} />
+            {qualitySec.images.slice(0, 3).map((img, idx) => (
+              <img key={`${img.src}-${idx}`} src={assetUrl(img.src)} alt={img.alt || 'Softtex quality assurance'} decoding="async" onError={handleImageRetry} />
+            ))}
           </div>
         </div>
       </section>
@@ -633,14 +578,14 @@ export default function HomePage() {
       <section className="softtex-editorial-dossier-section" id="capabilities">
         <div className="softtex-editorial-wrap">
           <div className="softtex-editorial-heading softtex-reveal">
-            <p className="softtex-editorial-eyebrow">Operational intelligence</p>
-            <h2>Manufacturing Capacity &amp; Execution Benchmarks</h2>
-            <p>Verifiable manufacturing metrics and standard operating procedures powering dependable supply chains for global brands.</p>
+            <p className="softtex-editorial-eyebrow">{capabilitiesSec.eyebrow}</p>
+            <h2>{capabilitiesSec.title}</h2>
+            <p>{capabilitiesSec.subtitle}</p>
           </div>
           <div className="softtex-editorial-dossier-grid">
-            {operationalBenchmarks.map((bench, idx) => (
-              <div key={bench.title} className={`softtex-editorial-dossier-card softtex-reveal delay-${idx + 1}`}>
-                <div className="softtex-editorial-dossier-icon-wrap">{bench.icon}</div>
+            {capabilitiesSec.items.map((bench, idx) => (
+              <div key={`${bench.title}-${idx}`} className={`softtex-editorial-dossier-card softtex-reveal delay-${(idx % 4) + 1}`}>
+                <div className="softtex-editorial-dossier-icon-wrap">{benchmarkIcons[idx % benchmarkIcons.length]}</div>
                 <span className="dossier-subtitle">{bench.subtitle}</span>
                 <strong>{bench.title}</strong>
                 <p>{bench.desc}</p>
@@ -654,86 +599,79 @@ export default function HomePage() {
       <section className="softtex-editorial-section softtex-global-footprint" id="global-footprint">
         <div className="softtex-editorial-wrap">
           <div className="softtex-editorial-heading softtex-reveal">
-            <p className="softtex-editorial-eyebrow">Global footprint &amp; C.M.T. partnership</p>
-            <h2>UK &amp; Morocco C.M.T. Manufacturing &amp; China Sourcing</h2>
-            <p>Alongside our Dhaka headquarters, Softtex works in C.M.T. manufacturing partnership with <strong>Wasat Group</strong> across Leicester (UK) and Morocco, supported by our China sourcing office.</p>
+            <p className="softtex-editorial-eyebrow">{footprintSec.eyebrow}</p>
+            <h2>{footprintSec.title}</h2>
+            <p>{footprintSec.subtitle}</p>
           </div>
 
           <div className="softtex-footprint-grid softtex-footprint-grid-3">
             {/* UK C.M.T. Factory Card */}
             <article className="softtex-footprint-card softtex-reveal delay-1">
               <div className="softtex-footprint-card-header">
-                <span className="softtex-footprint-badge">UK · Wasat Group C.M.T. · SEDEX</span>
-                <h3>Apparel Manufacturing C.M.T. Factory in UK</h3>
-                <p>
-                  We are a Leicester, UK-based SEDEX-approved modern factory with full facilities for production, sampling and packing — built for fast-turnaround UK &amp; European programmes.
-                </p>
+                <span className="softtex-footprint-badge">{footprintSec.uk_card.badge}</span>
+                <h3>{footprintSec.uk_card.title}</h3>
+                <p>{footprintSec.uk_card.description}</p>
               </div>
               <div className="softtex-footprint-moq-grid">
                 <div className="softtex-footprint-moq-item">
-                  <span>Catalogue Selection</span>
-                  <strong>MOQ: 300 pcs</strong>
-                  <small>Per style &amp; per colour when selected from our catalogues.</small>
+                  <span>{footprintSec.uk_card.catalogue_moq_label}</span>
+                  <strong>{footprintSec.uk_card.catalogue_moq_value}</strong>
+                  <small>{footprintSec.uk_card.catalogue_moq_note}</small>
                 </div>
                 <div className="softtex-footprint-moq-item">
-                  <span>O.E.M. Manufacturing</span>
-                  <strong>MOQ: 500 pcs</strong>
-                  <small>Per style — manufactured to your design &amp; packed under your label.</small>
+                  <span>{footprintSec.uk_card.oem_moq_label}</span>
+                  <strong>{footprintSec.uk_card.oem_moq_value}</strong>
+                  <small>{footprintSec.uk_card.oem_moq_note}</small>
                 </div>
               </div>
               <ul className="softtex-footprint-list">
-                <li><Check size={15} aria-hidden="true" /><span>Specialised in Apparel Manufacturing C.M.T. in Leicester, UK</span></li>
-                <li><Check size={15} aria-hidden="true" /><span>Modern machinery, expert workforce &amp; quality packaging</span></li>
+                {footprintSec.uk_card.bullets.map((bullet, idx) => (
+                  <li key={idx}><Check size={15} aria-hidden="true" /><span>{bullet}</span></li>
+                ))}
               </ul>
             </article>
 
             {/* Morocco C.M.T. Card */}
             <article className="softtex-footprint-card softtex-reveal delay-2">
               <div className="softtex-footprint-card-header">
-                <span className="softtex-footprint-badge">Morocco · Wasat Group C.M.T.</span>
-                <h3>Apparel C.M.T. Factory in Morocco</h3>
-                <p>
-                  Nearshore C.M.T. garment manufacturing in Morocco supporting rapid replenishment and competitive European &amp; UK retail lead times.
-                </p>
+                <span className="softtex-footprint-badge">{footprintSec.morocco_card.badge}</span>
+                <h3>{footprintSec.morocco_card.title}</h3>
+                <p>{footprintSec.morocco_card.description}</p>
               </div>
               <div className="softtex-footprint-moq-single">
                 <div className="softtex-footprint-moq-item">
-                  <span>Nearshore C.M.T. Programme</span>
-                  <strong>MOQ: 2,000 pcs per style</strong>
-                  <small>Customer supplies Fabric, Trim, Label, Pattern and Sample.</small>
+                  <span>{footprintSec.morocco_card.moq_label}</span>
+                  <strong>{footprintSec.morocco_card.moq_value}</strong>
+                  <small>{footprintSec.morocco_card.moq_note}</small>
                 </div>
               </div>
               <ul className="softtex-footprint-list">
-                <li><Check size={15} aria-hidden="true" /><span>High-quality C.M.T. stitching, finishing &amp; export packing</span></li>
-                <li><Check size={15} aria-hidden="true" /><span>On-time delivery, competitive prices &amp; customer satisfaction</span></li>
+                {footprintSec.morocco_card.bullets.map((bullet, idx) => (
+                  <li key={idx}><Check size={15} aria-hidden="true" /><span>{bullet}</span></li>
+                ))}
               </ul>
             </article>
 
             {/* China Sourcing Office Card */}
             <article className="softtex-footprint-card softtex-reveal delay-3">
               <div className="softtex-footprint-card-header">
-                <span className="softtex-footprint-badge softtex-footprint-badge-navy">China · Sourcing Office</span>
-                <h3>Sourcing Office in China for Garments &amp; Filter Fabric</h3>
-                <p>
-                  Our China sourcing office supports ready-made garment procurement alongside industrial technical filtration fabrics supplied to exact buyer specifications.
-                </p>
+                <span className="softtex-footprint-badge softtex-footprint-badge-navy">{footprintSec.china_card.badge}</span>
+                <h3>{footprintSec.china_card.title}</h3>
+                <p>{footprintSec.china_card.description}</p>
               </div>
               <ul className="softtex-footprint-list softtex-footprint-list-spaced">
-                <li>
-                  <Check size={15} aria-hidden="true" />
-                  <span><strong>Garments Sourcing:</strong> Reliable supplier coordination, fabric sourcing and production follow-up across China.</span>
-                </li>
-                <li>
-                  <Check size={15} aria-hidden="true" />
-                  <span><strong>Centre-Feed Filter Press Cloth:</strong> Square cloth engineered with a reinforced central feed opening for industrial filtration.</span>
-                </li>
-                <li>
-                  <Check size={15} aria-hidden="true" />
-                  <span><strong>Woven Polypropylene Filter Cloth Roll:</strong> Filter fabric supplied in roll form for custom cutting and fabrication.</span>
-                </li>
+                {footprintSec.china_card.bullets.map((bullet, idx) => (
+                  <li key={idx}>
+                    <Check size={15} aria-hidden="true" />
+                    <span>
+                      {bullet.label ? <strong>{bullet.label}: </strong> : null}
+                      {bullet.text || bullet}
+                    </span>
+                  </li>
+                ))}
               </ul>
-              <Link className="softtex-editorial-solution-link" to="/contact">
-                Enquire about sourcing &amp; filter fabrics <ArrowRight size={14} />
+              <Link className="softtex-editorial-solution-link" to={footprintSec.china_card.cta_link || '/contact'}>
+                {footprintSec.china_card.cta_text} <ArrowRight size={14} />
               </Link>
             </article>
           </div>
@@ -742,48 +680,44 @@ export default function HomePage() {
           <div className="softtex-footprint-showcase softtex-reveal">
             <div className="softtex-footprint-showcase-left">
               <div className="softtex-footprint-pillars">
-                <span>SEDEX Approved</span>
-                <span>Modern Machinery</span>
-                <span>Expert Workforce</span>
-                <span>High Quality Production</span>
-                <span>On Time Delivery</span>
-                <span>Competitive Prices</span>
+                {footprintSec.pillars.map((pillar) => (
+                  <span key={pillar}>{pillar}</span>
+                ))}
               </div>
 
               <div className="softtex-footprint-gallery softtex-footprint-gallery-compact">
-                <figure className="softtex-footprint-photo">
-                  <img src={assetUrl('images/uk-factory/sewing-line.jpg')} alt="Modern sewing production line for sampling and C.M.T. manufacturing" decoding="async" onError={handleImageRetry} />
-                  <figcaption>Modern sewing &amp; sampling floor</figcaption>
-                </figure>
-                <figure className="softtex-footprint-photo">
-                  <img src={assetUrl('images/uk-factory/atelier-team.jpg')} alt="Apparel production and pattern team with measuring tape and shears" decoding="async" onError={handleImageRetry} />
-                  <figcaption>Pattern, cutting &amp; merchandising team</figcaption>
-                </figure>
-                <figure className="softtex-footprint-photo">
-                  <img src={assetUrl('images/uk-factory/workshop-studio.jpg')} alt="Bright and modern garment stitching studio" decoding="async" onError={handleImageRetry} />
-                  <figcaption>Safe, modern stitching environment</figcaption>
-                </figure>
+                {footprintSec.photos.map((photo, idx) => (
+                  <figure className="softtex-footprint-photo" key={`${photo.image}-${idx}`}>
+                    <img
+                      src={assetUrl(photo.image)}
+                      alt={photo.alt || photo.caption || 'Apparel production workshop'}
+                      decoding="async"
+                      onError={handleImageRetry}
+                    />
+                    <figcaption>{photo.caption}</figcaption>
+                  </figure>
+                ))}
               </div>
             </div>
 
             <div className="softtex-partner-flyer-card">
               <div className="softtex-partner-flyer-meta">
-                <span>CMT Partner Fact Sheet</span>
-                <strong>Softtex × Wasat Group (UK &amp; Morocco)</strong>
+                <span>{footprintSec.flyer.kicker}</span>
+                <strong>{footprintSec.flyer.title}</strong>
               </div>
               <button
                 type="button"
                 className="softtex-partner-flyer-thumb"
                 onClick={() => setShowCmtFlyer(true)}
-                aria-label="Enlarge Wasat Group UK and Morocco CMT Fact Sheet"
+                aria-label="Enlarge CMT Partner Fact Sheet"
               >
                 <img
-                  src={assetUrl('images/uk-factory/wasat-cmt-flyer.jpg')}
-                  alt="Wasat Group Apparel Manufacturing C.M.T. Factory in UK & Morocco fact sheet"
+                  src={assetUrl(footprintSec.flyer.image)}
+                  alt={footprintSec.flyer.title}
                   decoding="async"
                   onError={handleImageRetry}
                 />
-                <span className="softtex-partner-flyer-zoom">Click to view full fact sheet</span>
+                <span className="softtex-partner-flyer-zoom">{footprintSec.flyer.button_label}</span>
               </button>
             </div>
           </div>
@@ -791,12 +725,12 @@ export default function HomePage() {
           {/* Partnership Callout Strip */}
           <div className="softtex-partnership-banner softtex-reveal">
             <div>
-              <span className="softtex-partnership-eyebrow">Strategic C.M.T. Partnership</span>
-              <h3>Seeking Partners with Active Order Books</h3>
-              <p>We are seeking partners who can increase our production per annum and are open to discuss partnership with colleagues who have an Order Book — backed by Softtex &amp; Wasat Group&apos;s UK, Morocco, Bangladesh &amp; China facilities.</p>
+              <span className="softtex-partnership-eyebrow">{footprintSec.partnership_banner.eyebrow}</span>
+              <h3>{footprintSec.partnership_banner.title}</h3>
+              <p>{footprintSec.partnership_banner.description}</p>
             </div>
-            <Link className="softtex-editorial-button" to="/contact">
-              Discuss Partnership <ArrowRight size={16} />
+            <Link className="softtex-editorial-button" to={footprintSec.partnership_banner.cta_link || '/contact'}>
+              {footprintSec.partnership_banner.cta_text} <ArrowRight size={16} />
             </Link>
           </div>
         </div>
@@ -807,7 +741,7 @@ export default function HomePage() {
           className="softtex-flyer-modal"
           role="dialog"
           aria-modal="true"
-          aria-label="Wasat Group UK and Morocco CMT Fact Sheet"
+          aria-label={footprintSec.flyer.title}
           onClick={() => setShowCmtFlyer(false)}
         >
           <div className="softtex-flyer-modal-inner" onClick={(e) => e.stopPropagation()}>
@@ -820,32 +754,32 @@ export default function HomePage() {
               ×
             </button>
             <img
-              src={assetUrl('images/uk-factory/wasat-cmt-flyer.jpg')}
-              alt="Wasat Group Apparel Manufacturing C.M.T. Factory in UK & Morocco"
+              src={assetUrl(footprintSec.flyer.image)}
+              alt={footprintSec.flyer.title}
             />
           </div>
         </div>
       )}
 
-      {/* Trusted Worldwide Section: Metrics + Brand Showcase + Certification Emblems */}
+      {/* Trusted Worldwide Section */}
       <section className="softtex-editorial-section softtex-editorial-alt" id="trust">
         <div className="softtex-editorial-wrap">
           <div className="softtex-editorial-heading softtex-reveal">
-            <p className="softtex-editorial-eyebrow">Trusted worldwide</p>
-            <h2>Certified Standards &amp; International Compliance</h2>
-            <p>Our assigned manufacturing units operate to recognized international compliance benchmarks and ethical sourcing standards worldwide.</p>
+            <p className="softtex-editorial-eyebrow">{trustSec.eyebrow}</p>
+            <h2>{trustSec.title}</h2>
+            <p>{trustSec.subtitle}</p>
           </div>
 
           <div className="softtex-editorial-metrics softtex-reveal-scale">
             {counters.map((counter, idx) => (
-              <div key={counter.label} className={`delay-${idx + 1}`}>
+              <div key={`${counter.label}-${idx}`} className={`delay-${idx + 1}`}>
                 <strong>{counter.value}</strong>
                 <span>{counter.label}</span>
               </div>
             ))}
           </div>
 
-          {/* Real Certification Emblems: Continuous Scrolling Marquee with Enlarged Badges */}
+          {/* Certification Emblems Marquee */}
           <div className="softtex-editorial-certs-block softtex-reveal" style={{ marginTop: '48px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
               <div>
@@ -881,11 +815,13 @@ export default function HomePage() {
       <section className="softtex-editorial-cta softtex-reveal">
         <div className="softtex-editorial-wrap">
           <div>
-            <p className="softtex-editorial-eyebrow softtex-editorial-eyebrow-left">Let&apos;s work together</p>
-            <h2>Planning your next collection?</h2>
-            <p>Tell us about your styles, quantities and target market, and receive a tailored sourcing response.</p>
+            <p className="softtex-editorial-eyebrow softtex-editorial-eyebrow-left">{ctaSec.eyebrow}</p>
+            <h2>{ctaSec.title}</h2>
+            <p>{ctaSec.description}</p>
           </div>
-          <Link className="softtex-editorial-button" to="/contact">Request a sourcing quote <ArrowRight size={16} /></Link>
+          <Link className="softtex-editorial-button" to={ctaSec.cta_link || '/contact'}>
+            {ctaSec.cta_text} <ArrowRight size={16} />
+          </Link>
         </div>
       </section>
     </div>

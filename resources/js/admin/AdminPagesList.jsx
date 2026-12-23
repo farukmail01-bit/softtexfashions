@@ -98,7 +98,7 @@ export default function AdminPagesList() {
   };
 
   const handleDelete = async (id, title, slug) => {
-    const coreSlugs = ['home', 'services', 'quality', 'company-profile', 'vision', 'management', 'compliance', 'terms', 'contact'];
+    const coreSlugs = ['home', 'services', 'startup-services', 'quality', 'company-profile', 'vision', 'management', 'compliance', 'terms', 'contact'];
     if (coreSlugs.includes(slug)) {
       showToast('Core system pages cannot be deleted.', 'error');
       return;
@@ -119,7 +119,7 @@ export default function AdminPagesList() {
     }
   };
 
-  const coreSlugs = ['home', 'services', 'quality', 'company-profile', 'vision', 'management', 'compliance', 'terms', 'contact'];
+  const coreSlugs = ['home', 'services', 'startup-services', 'quality', 'company-profile', 'vision', 'management', 'compliance', 'terms', 'contact'];
 
   const filteredPages = pages.filter((p) => {
     const matchSearch =
@@ -132,7 +132,7 @@ export default function AdminPagesList() {
       return ['home', 'company-profile', 'vision', 'management', 'compliance', 'terms', 'contact'].includes(p.slug);
     }
     if (filterType === 'services') {
-      return ['services', 'quality'].includes(p.slug);
+      return ['services', 'startup-services', 'quality'].includes(p.slug);
     }
     if (filterType === 'draft') {
       return p.status === 'draft';
@@ -142,6 +142,7 @@ export default function AdminPagesList() {
 
   const getPublicLink = (slug) => {
     if (slug === 'home') return '/';
+    if (slug === 'terms') return '/terms-conditions';
     if (['company-profile', 'vision', 'management'].includes(slug)) return `/about/${slug}`;
     return `/${slug}`;
   };

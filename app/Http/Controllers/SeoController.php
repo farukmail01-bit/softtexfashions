@@ -24,7 +24,7 @@ class SeoController extends Controller
             ['url' => url('/catalogue/womens'), 'priority' => '0.9', 'changefreq' => 'weekly'],
             ['url' => url('/catalogue/kids'), 'priority' => '0.9', 'changefreq' => 'weekly'],
             ['url' => url('/startup-services'), 'priority' => '0.8', 'changefreq' => 'weekly'],
-            ['url' => url('/terms-and-conditions'), 'priority' => '0.6', 'changefreq' => 'monthly'],
+            ['url' => url('/terms-conditions'), 'priority' => '0.6', 'changefreq' => 'monthly'],
             ['url' => url('/blog'), 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['url' => url('/catalogue/us-polo'), 'priority' => '0.7', 'changefreq' => 'monthly'],
             ['url' => url('/catalogue/rich-cotton'), 'priority' => '0.7', 'changefreq' => 'monthly'],
