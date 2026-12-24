@@ -22,9 +22,18 @@ export function AdminProvider({ children }) {
   }, []);
 
   const getApiBase = () => {
-    const base = window.__SOFTTEX_BASE_URL__ || window.__SOF値EX_BASE_URL__ || '';
+    const base = window.__SOFTTEX_BASE_URL__ || '';
     return base.replace(/\/$/, '');
   };
+
+  const updateUser = useCallback((nextUser) => {
+    setUser(nextUser);
+    if (nextUser) {
+      localStorage.setItem('softtex_admin_user', JSON.stringify(nextUser));
+    } else {
+      localStorage.removeItem('softtex_admin_user');
+    }
+  }, []);
 
   const apiFetch = useCallback(async (endpoint, options = {}) => {
     const base = getApiBase();
@@ -111,6 +120,7 @@ export function AdminProvider({ children }) {
     <AdminContext.Provider
       value={{
         user,
+        updateUser,
         isAuthenticated: !!user,
         isLoading,
         login,

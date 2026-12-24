@@ -12,6 +12,7 @@ import AdminMediaLibrary from './AdminMediaLibrary';
 import AdminSettings from './AdminSettings';
 import AdminBlogManager from './AdminBlogManager';
 import AdminSecurity from './AdminSecurity';
+import AdminProfile from './AdminProfile';
 
 function AdminRouter() {
   const { isAuthenticated, isLoading } = useAdmin();
@@ -43,6 +44,7 @@ function AdminRouter() {
         <Route path="blog" element={<AdminBlogManager />} />
         <Route path="security" element={<AdminSecurity />} />
         <Route path="settings" element={<AdminSettings />} />
+        <Route path="profile" element={<AdminProfile />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>
     </AdminLayout>

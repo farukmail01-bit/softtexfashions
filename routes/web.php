@@ -156,6 +156,7 @@ Route::prefix('api/admin')->group(function () {
 
     Route::middleware('auth')->group(function () {
         Route::get('/stats', [\App\Http\Controllers\AdminCmsController::class, 'stats']);
+        Route::put('/profile', [\App\Http\Controllers\AdminCmsController::class, 'updateProfile']);
 
         Route::get('/pages', [\App\Http\Controllers\AdminCmsController::class, 'getPages']);
         Route::get('/pages/{id}', [\App\Http\Controllers\AdminCmsController::class, 'getPage']);

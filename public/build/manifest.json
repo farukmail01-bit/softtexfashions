@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-BOjKbbrG.css",
+    "file": "assets/app-CiUinAwm.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -9,7 +9,7 @@
     ]
   },
   "resources/js/admin/AdminRoot.jsx": {
-    "file": "assets/AdminRoot-AL-OCnFa.js",
+    "file": "assets/AdminRoot-CMbZ6DlK.js",
     "name": "AdminRoot",
     "src": "resources/js/admin/AdminRoot.jsx",
     "isDynamicEntry": true,
@@ -18,7 +18,7 @@
     ]
   },
   "resources/js/main.jsx": {
-    "file": "assets/main-BfLd8Dp6.js",
+    "file": "assets/main-u7J-CdhI.js",
     "name": "main",
     "src": "resources/js/main.jsx",
     "isEntry": true,

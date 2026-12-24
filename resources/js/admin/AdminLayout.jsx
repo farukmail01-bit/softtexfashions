@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAdmin } from './AdminContext';
 import { assetUrl } from '../utils/asset';
@@ -17,13 +17,18 @@ import {
   Bell,
   Database,
   Sparkles,
+  User,
+  ChevronDown,
 } from 'lucide-react';
 
 export default function AdminLayout({ children }) {
   const { user, logout, apiFetch } = useAdmin();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [systemStats, setSystemStats] = useState(null);
+  const notifRef = useRef(null);
+  const profileRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -43,10 +48,41 @@ export default function AdminLayout({ children }) {
     };
   }, [apiFetch]);
 
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (notifRef.current && !notifRef.current.contains(e.target)) {
+        setNotificationsOpen(false);
+      }
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') {
+        setNotificationsOpen(false);
+        setProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, []);
+
   const handleLogout = async () => {
+    setProfileMenuOpen(false);
     await logout();
     navigate('/admin/login');
   };
+
+  const userInitials = (user?.name || 'Softtex Admin')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join('');
 
   const unreadCount = systemStats?.unread_messages || systemStats?.pending_rfqs || null;
 
@@ -136,6 +172,7 @@ export default function AdminLayout({ children }) {
     if (path.startsWith('/blog')) return 'SEO Blog Engine & Keywords';
     if (path.startsWith('/security')) return 'Security Shield & Database Speed Engine';
     if (path.startsWith('/settings')) return 'Global Site Settings';
+    if (path.startsWith('/profile')) return 'Profile & Account Security';
     return 'Management';
   };
 
@@ -152,13 +189,22 @@ export default function AdminLayout({ children }) {
             <span className="text-[10px] text-amber-400 font-semibold">Admin Panel</span>
           </div>
         </div>
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-2 rounded-lg bg-white/10 text-slate-200 hover:bg-white/20 hover:text-white transition cursor-pointer"
-          aria-label="Toggle Menu"
-        >
-          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/admin/profile"
+            className="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-400 to-amber-600 text-slate-950 font-black text-xs flex items-center justify-center ring-2 ring-white/20"
+            title="Profile"
+          >
+            {userInitials}
+          </Link>
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="p-2 rounded-lg bg-white/10 text-slate-200 hover:bg-white/20 hover:text-white transition cursor-pointer"
+            aria-label="Toggle Menu"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Backdrop */}
@@ -349,19 +395,21 @@ export default function AdminLayout({ children }) {
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col min-w-0 overflow-y-auto min-h-screen bg-slate-50">
         {/* Top Desktop Navigation & Utility Header */}
-        <header className="hidden md:flex items-center justify-between px-6 py-2.5 bg-white/95 border-b border-slate-200/80 backdrop-blur-md sticky top-0 z-30 shadow-2xs">
+        <header className="hidden md:flex items-center justify-between h-14 px-6 bg-white/95 border-b border-slate-200/80 backdrop-blur-md sticky top-0 z-30 shadow-2xs">
           {/* Breadcrumb Trail */}
           <div className="flex items-center gap-2 text-xs text-slate-500">
-            <Shield className="w-3.5 h-3.5 text-amber-500" />
+            <span className="w-6 h-6 rounded-lg bg-amber-50 border border-amber-200/70 flex items-center justify-center text-amber-600">
+              <Shield className="w-3.5 h-3.5" />
+            </span>
             <span className="font-medium text-slate-400">Admin</span>
-            <span>&rsaquo;</span>
-            <span className="font-bold text-slate-800">{getBreadcrumb()}</span>
+            <span className="text-slate-300">&rsaquo;</span>
+            <span className="font-bold text-slate-900">{getBreadcrumb()}</span>
           </div>
 
           {/* Right Action Utilities */}
           <div className="flex items-center gap-2.5">
             {/* System Engine Health Pill */}
-            <div className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-600">
+            <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/90 text-[11px] font-mono text-slate-600">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <span className="font-bold text-emerald-700">
                 {systemStats?.system?.db_driver || 'MYSQL'}
@@ -372,16 +420,32 @@ export default function AdminLayout({ children }) {
               <span className="text-amber-700 font-semibold">{systemStats?.system?.latency || '1.2ms'}</span>
             </div>
 
+            {/* Live Website Button */}
+            <Link
+              to="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition shadow-xs"
+            >
+              <ExternalLink className="w-3.5 h-3.5 text-amber-400" />
+              <span>Live Website</span>
+            </Link>
+
             {/* Notification Bell */}
-            <div className="relative">
+            <div className="relative" ref={notifRef}>
               <button
-                onClick={() => setNotificationsOpen(!notificationsOpen)}
+                type="button"
+                onClick={() => {
+                  setNotificationsOpen(!notificationsOpen);
+                  setProfileMenuOpen(false);
+                }}
                 className="p-2 rounded-xl bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition relative cursor-pointer"
                 title="Notifications"
+                aria-label="Notifications"
               >
                 <Bell className="w-4 h-4" />
                 {(systemStats?.unread_messages > 0 || systemStats?.pending_rfqs > 0) && (
-                  <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white" />
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white" />
                 )}
               </button>
 
@@ -424,21 +488,111 @@ export default function AdminLayout({ children }) {
               )}
             </div>
 
-            {/* Live Website Button */}
-            <Link
-              to="/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition shadow-xs"
-            >
-              <ExternalLink className="w-3.5 h-3.5 text-amber-400" />
-              <span>Live Website</span>
-            </Link>
+            {/* Right-Side User Avatar Dropdown (Profile & Logout) */}
+            <div className="relative pl-2 border-l border-slate-200/90" ref={profileRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileMenuOpen(!profileMenuOpen);
+                  setNotificationsOpen(false);
+                }}
+                aria-haspopup="menu"
+                aria-expanded={profileMenuOpen}
+                className="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-xl hover:bg-slate-100/90 border border-transparent hover:border-slate-200/80 transition cursor-pointer"
+              >
+                <div className="relative">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-500 via-amber-400 to-yellow-300 text-slate-950 font-black text-xs flex items-center justify-center shadow-xs ring-2 ring-amber-500/20">
+                    {userInitials}
+                  </div>
+                  <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
+                </div>
+                <div className="text-left hidden lg:block">
+                  <div className="text-xs font-bold text-slate-900 leading-tight max-w-[130px] truncate">
+                    {user?.name || 'Softtex Admin'}
+                  </div>
+                  <div className="text-[10px] font-medium text-slate-400 leading-tight">
+                    Administrator
+                  </div>
+                </div>
+                <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${profileMenuOpen ? 'rotate-180 text-slate-700' : ''}`} />
+              </button>
+
+              {profileMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2 w-64 rounded-2xl bg-white border border-slate-200/90 shadow-xl shadow-slate-900/10 py-2 z-50"
+                >
+                  {/* User Info Header */}
+                  <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-500 to-amber-300 text-slate-950 font-black text-sm flex items-center justify-center shrink-0 shadow-xs">
+                      {userInitials}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-extrabold text-slate-900 truncate">
+                        {user?.name || 'Softtex Admin'}
+                      </div>
+                      <div className="text-[11px] text-slate-500 truncate">
+                        {user?.email || 'admin@softtexfashions.com'}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Menu Items */}
+                  <div className="p-1.5 space-y-0.5">
+                    <Link
+                      to="/admin/profile"
+                      role="menuitem"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-950 hover:bg-amber-50/80 transition"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <User className="w-3.5 h-3.5" />
+                      </div>
+                      <div>
+                        <div className="font-bold leading-tight">Profile</div>
+                        <div className="text-[10px] text-slate-400">Account &amp; password</div>
+                      </div>
+                    </Link>
+
+                    <Link
+                      to="/admin/settings"
+                      role="menuitem"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-950 hover:bg-slate-50 transition"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+                        <Settings className="w-3.5 h-3.5" />
+                      </div>
+                      <div>
+                        <div className="font-bold leading-tight">Site Settings</div>
+                        <div className="text-[10px] text-slate-400">Branding &amp; contacts</div>
+                      </div>
+                    </Link>
+                  </div>
+
+                  <div className="my-1 border-t border-slate-100" />
+
+                  <div className="p-1.5">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition cursor-pointer"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                        <LogOut className="w-3.5 h-3.5" />
+                      </div>
+                      <span>Logout</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 
         {/* Child Page Content */}
-        <div className="p-4 sm:p-5 lg:p-6 flex-1 w-full max-w-none">
+        <div className="p-4 sm:p-6 lg:p-7 flex-1 w-full max-w-[1480px] mx-auto">
           {children}
         </div>
       </main>
