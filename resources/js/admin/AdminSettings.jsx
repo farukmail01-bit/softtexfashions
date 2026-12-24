@@ -388,7 +388,7 @@ export default function AdminSettings() {
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* ========================================================================= */}
-        {/* TAB 0: BRAND ASSETS & LOGO (লোগো ও ফেভিকোন) */}
+        {/* TAB 0: BRAND ASSETS & LOGO */}
         {/* ========================================================================= */}
         {activeTab === 'branding' && (
           <div className="space-y-6">
@@ -401,7 +401,7 @@ export default function AdminSettings() {
                   <div>
                     <h2 className="text-base font-black text-slate-900">Brand Identity &amp; Digital Assets</h2>
                     <p className="text-xs text-slate-500">
-                      সাইটের মূল লোগো, ব্রাউজার ট্যাব ফেভিকোন এবং অ্যাডমিন প্যানেল লোগো সেট করুন
+                      Configure the main website logo, browser tab favicon, and admin panel logo
                     </p>
                   </div>
                 </div>
@@ -413,7 +413,7 @@ export default function AdminSettings() {
                   <div>
                     <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                       <ImageIcon className="w-4 h-4 text-amber-500" />
-                      <span>Main Website Logo (সাইটের মূল ব্র্যান্ড লোগো)</span>
+                      <span>Main Website Logo</span>
                     </h3>
                     <p className="text-[11px] text-slate-500 mt-0.5">
                       Renders on the public navbar, mobile drawer, and footer. Recommended transparent PNG or SVG (max height: 60px).
@@ -488,7 +488,7 @@ export default function AdminSettings() {
                   <div>
                     <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                       <Globe className="w-4 h-4 text-blue-600" />
-                      <span>Site Favicon (ব্রাউজার ট্যাব ফেভিকোন)</span>
+                      <span>Site Favicon</span>
                     </h3>
                     <p className="text-[11px] text-slate-500 mt-0.5">
                       Displays in browser tabs, bookmarks bar, and mobile home shortcuts (32x32 or 48x48 PNG/ICO).
@@ -569,7 +569,7 @@ export default function AdminSettings() {
                   <div>
                     <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                       <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                      <span>Admin Panel Logo (অ্যাডমিন প্যানেল লোগো)</span>
+                      <span>Admin Panel Logo</span>
                     </h3>
                     <p className="text-[11px] text-slate-500 mt-0.5">
                       Optional custom logo for the top left Admin CMS sidebar header.
@@ -645,7 +645,7 @@ export default function AdminSettings() {
         )}
 
         {/* ========================================================================= */}
-        {/* TAB CPANEL: CPANEL STORAGE LINK & PERMISSIONS FIXER (সিপ্যানেল স্টোরেজ মেরামত) */}
+        {/* TAB CPANEL: CPANEL STORAGE LINK & PERMISSIONS FIXER                       */}
         {/* ========================================================================= */}
         {activeTab === 'cpanel' && (
           <div className="space-y-6">
@@ -660,7 +660,7 @@ export default function AdminSettings() {
                       cPanel Storage Symlink &amp; Uploads Repair Suite
                     </h2>
                     <p className="text-xs text-slate-500">
-                      সিপ্যানেলে জিপ আনজিপ করার পর ব্রোকেন স্টোরেজ শর্টকাট ও পারমিশন স্বয়ংক্রিয়ভাবে মেরামত করুন
+                      Automatically repair broken storage symlinks and directory permissions after extracting a deployment archive in cPanel
                     </p>
                   </div>
                 </div>
@@ -676,25 +676,25 @@ export default function AdminSettings() {
                 </button>
               </div>
 
-              {/* Informative Explanatory Alert in Bengali & English */}
+              {/* Informative Explanatory Alert in English */}
               <div className="p-5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-3">
                 <div className="flex items-center gap-2 font-black text-amber-900 text-xs uppercase tracking-wider">
                   <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span>কেন সিপ্যানেলে আপলোড করলে শর্টকাট নষ্ট হয় এবং এই টুল কীভাবে সমাধান করে?</span>
+                  <span>Why do storage symlinks break after cPanel uploads, and how does this tool fix it?</span>
                 </div>
                 <div className="text-xs text-amber-950/90 leading-relaxed space-y-1.5 font-medium">
                   <p>
-                    <strong>সমস্যা:</strong> উইন্ডোজ বা লোকাল কম্পিউটার থেকে সাইটের ফাইল জিপ (ZIP) করে cPanel File Manager-এ আনজিপ করলে লিনাক্স সিম্বলিক লিংক (<code className="bg-amber-200/60 px-1 py-0.5 rounded text-amber-900 font-mono">public/storage</code> shortcut) ভেঙে যায় অথবা সাধারণ টেক্সট ফাইল হয়ে যায়। ফলে ব্রাউজারে আপলোড করা প্রোডাক্ট ছবি বা টেক প্যাক 404 দেখায়।
+                    <strong>Issue:</strong> When zipping site files on Windows or a local computer and extracting them in cPanel File Manager, the Linux symbolic link (<code className="bg-amber-200/60 px-1 py-0.5 rounded text-amber-900 font-mono">public/storage</code> shortcut) often breaks or turns into a plain text file. As a result, uploaded product images or tech packs return 404 errors in the browser.
                   </p>
                   <p>
-                    <strong>সমাধান:</strong> এই <strong className="text-emerald-800">"Fix cPanel Storage Link"</strong> বাটনে ক্লিক করলে সিস্টেম সম্পূর্ণ স্বয়ংক্রিয়ভাবে নিচের কাজগুলো সম্পন্ন করে:
+                    <strong>Solution:</strong> Clicking the <strong className="text-emerald-800">"Fix cPanel Storage Link"</strong> button automatically performs all of the following steps:
                   </p>
                   <ul className="list-disc pl-5 space-y-1 text-slate-700">
-                    <li>ভেঙে যাওয়া পুরোনো <code className="font-mono bg-white px-1 py-0.2 rounded border">public/storage</code> সিম্বলিক লিংক আনলিঙ্ক ও ক্লিন করে।</li>
-                    <li>আর্টিসান কমান্ড <code className="font-mono bg-white px-1 py-0.2 rounded border">storage:link</code> এক্সিকিউট করে নতুন কার্যকর সিম্বলিক লিংক সংযোগ তৈরি করে।</li>
-                    <li>যদি কোনো শেয়ার্ড হোস্টিংয়ে <code className="font-mono bg-white px-1 py-0.2 rounded border">symlink()</code> ফাংশন নিষিদ্ধ থাকে, তবে স্বয়ংক্রিয় ফিজিক্যাল ডিরেক্টরি ফলব্যাক তৈরি করে ফাইল আপলোড চালু রাখে।</li>
-                    <li><code className="font-mono bg-white px-1 py-0.2 rounded border">public/uploads</code> ও <code className="font-mono bg-white px-1 py-0.2 rounded border">public/uploads/techpacks</code> ফোল্ডার বানিয়ে <strong>0775</strong> ফুল রিড-রাইট পারমিশন সেট করে।</li>
-                    <li>লারাভেলের কনফিগ ও ভিউ ক্যাশ (<code className="font-mono bg-white px-1 py-0.2 rounded border">config:clear</code>, <code className="font-mono bg-white px-1 py-0.2 rounded border">cache:clear</code>) রিসেট করে।</li>
+                    <li>Unlinks and cleans up any broken legacy <code className="font-mono bg-white px-1 py-0.2 rounded border">public/storage</code> symbolic link.</li>
+                    <li>Executes the Artisan <code className="font-mono bg-white px-1 py-0.2 rounded border">storage:link</code> command to create a fresh, working symbolic link.</li>
+                    <li>If <code className="font-mono bg-white px-1 py-0.2 rounded border">symlink()</code> is disabled on shared hosting, automatically sets up a physical directory fallback so file uploads keep working.</li>
+                    <li>Ensures <code className="font-mono bg-white px-1 py-0.2 rounded border">public/uploads</code> and <code className="font-mono bg-white px-1 py-0.2 rounded border">public/uploads/techpacks</code> exist with full <strong>0775</strong> read-write permissions.</li>
+                    <li>Clears Laravel configuration and application caches (<code className="font-mono bg-white px-1 py-0.2 rounded border">config:clear</code>, <code className="font-mono bg-white px-1 py-0.2 rounded border">cache:clear</code>).</li>
                   </ul>
                 </div>
               </div>

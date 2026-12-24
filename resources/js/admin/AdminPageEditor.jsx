@@ -206,7 +206,7 @@ export default function AdminPageEditor() {
   const metaDescLen = (page.meta_description || '').length;
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-16">
+    <div className="space-y-6 w-full max-w-none pb-16">
       {/* Sticky Top Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white/95 border border-slate-200/90 backdrop-blur-md sticky top-16 z-20 shadow-xs">
         <div className="flex items-center gap-3">

@@ -561,7 +561,7 @@ export default function AdminLayout({ children }) {
         </header>
 
         {/* Child Page Content */}
-        <div className="p-4 sm:p-6 lg:p-7 flex-1 w-full max-w-[1480px] mx-auto">
+        <div className="p-4 sm:p-6 lg:p-7 flex-1 w-full max-w-none">
           {children}
         </div>
       </main>

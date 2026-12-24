@@ -1,32 +1,32 @@
 # SOFTTEX FASHIONS WEAR LIMITED
 ## cPanel Deployment & GitHub Auto-Deploy Guide
-### লোকালহোস্ট ও সিপ্যানেল ডুয়েল-এনভায়রনমেন্ট সেটআপ এবং গিটহাব অটো-ডিপ্লয়মেন্ট গাইড
+### Dual-Environment Setup (Localhost & cPanel) and Automated GitHub Webhook Deployment
 
-এই প্রজেক্টটি এমনভাবে সাজানো হয়েছে যেন এটি **লোকালহোস্ট (Localhost/XAMPP/Tailscale)** এবং **সিপ্যানেল (cPanel Shared Hosting)** উভয় প্ল্যাটফর্মেই কোনো ফাইল কনফিগারেশন পরিবর্তন ছাড়াই সম্পূর্ণ স্মুথলি চলে। এছাড়া গিটহাবের মাধ্যমে একটি পুশ করলেই স্বয়ংক্রিয়ভাবে সিপ্যানেল সার্ভার আপডেট হওয়ার জন্য অটো-ডিপ্লয়মেন্ট ওয়েবমডেল সংযুক্ত করা হয়েছে।
-
----
-
-## ১. ডুয়েল-এনভায়রনমেন্ট আর্কিটেকচার (Localhost + cPanel)
-
-- **সিপ্যানেল ডাইরেক্ট রুট সাপোর্ট:** রুট ডিরেক্টরিতে থাকা `.htaccess` এবং `index.php` ফাইল সার্ভারের সমস্ত রিকোয়েস্টকে স্বয়ংক্রিয়ভাবে এবং নিরাপদে `public/` ডিরেক্টরিতে রিডাইরেক্ট করে।
-- **নিরাপত্তা ব্লকিং:** `.env`, `.git`, `app/`, `vendor/`, `storage/` ইত্যাদিতে ব্রাউজার থেকে সরাসরি অ্যাক্সেস অ্যাপাচি লেভেলে ব্লক করা থাকে।
-- **নোড বা এনপিএম এর ঝামেলাহীন অ্যাসেট:** ফ্রন্টএন্ডের সমস্ত React 19 এবং CSS অ্যাসেট (`public/build`) আগেই বিল্ড করে গিট ট্র্যাকিংয়ে অন্তর্ভুক্ত করা হয়েছে। ফলে সিপ্যানেল সার্ভারে কোনো `npm` বা `node` রান করার প্রয়োজন নেই।
+This project is structured to run seamlessly on both **Localhost (XAMPP / Valet / Artisan Serve)** and **cPanel Shared Hosting** without manual configuration changes. It also includes an automated GitHub webhook endpoint so every push to `main` can automatically update your live cPanel server.
 
 ---
 
-## ২. সিপ্যানেলে প্রাথমিক সেটআপ (Initial Setup)
+## 1. Dual-Environment Architecture (Localhost + cPanel)
 
-### ধাপ ১: ফাইল আপলোড বা গিট ক্লোন
-- **বিকল্প ক (টার ফাইল):** `softtex-laravel-cpanel.tar.gz` ফাইলটি cPanel **File Manager** দিয়ে `public_html`-এ আপলোড করে **Extract** করুন।
-- **বিকল্প খ (Git Version Control):** cPanel-এর **Git™ Version Control** দিয়ে `https://github.com/farukmail01-bit/softtexfashions.git` রিপোজিটরি ক্লোন করুন।
+- **Direct cPanel Root Support:** Root `.htaccess` and `index.php` files automatically and securely route incoming HTTP requests to the `public/` directory.
+- **Security Hardening:** Direct browser access to `.env`, `.git`, `app/`, `vendor/`, and `storage/` is blocked at the Apache `.htaccess` level.
+- **Pre-Built Frontend Assets:** All React 19 and CSS production assets (`public/build`) are tracked in Git, so you do **not** need Node.js or `npm` installed on your cPanel server.
 
-### ধাপ ২: ডাটাবেজ তৈরি ও ইমপোর্ট
-1. cPanel থেকে **MySQL Databases**-এ গিয়ে নতুন ডাটাবেজ এবং ইউজার তৈরি করে **ALL PRIVILEGES** দিন।
-2. cPanel **phpMyAdmin** ওপেন করে প্রজেক্টের `database/softtex_db_production.sql` ফাইলটি ইমপোর্ট করুন।
+---
 
-### ধাপ ৩: `.env` ফাইল কনফিগারেশন
-1. `.env.cpanel.example` কপি করে `.env` তৈরি করুন।
-2. ডাটাবেজ ক্রেডেনশিয়াল এবং ওয়েব হুক সিক্রেট সেট করুন:
+## 2. Initial Setup on cPanel
+
+### Step 1: Upload Files or Clone via Git
+- **Option A (Archive Upload):** Upload `softtex-laravel-cpanel.tar.gz` via cPanel **File Manager** into `public_html` and **Extract**.
+- **Option B (Git Version Control):** Clone `https://github.com/farukmail01-bit/softtexfashions.git` using cPanel **Git Version Control**.
+
+### Step 2: Create & Import the Database
+1. Open **MySQL Databases** in cPanel, create a new database and database user, and grant **ALL PRIVILEGES**.
+2. Open cPanel **phpMyAdmin** and import `database/softtex_db_production.sql` (or run `php artisan migrate --force && php artisan db:seed --class=CmsDatabaseSeeder --force`).
+
+### Step 3: Configure `.env`
+1. Copy `.env.cpanel.example` to `.env`.
+2. Set your production database credentials and deployment webhook secret:
    ```env
    APP_NAME="SOFTTEX FASHIONS WEAR LIMITED"
    APP_ENV=production
@@ -44,67 +44,64 @@
    DEPLOY_BRANCH=main
    ```
 
-### ধাপ ৪: ফোল্ডার পারমিশন
-`storage/` এবং `bootstrap/cache/` ডিরেক্টরির পারমিশন **775** বা **755** নিশ্চিত করুন।
+### Step 4: Folder Permissions
+Ensure `storage/` and `bootstrap/cache/` have **775** or **755** permissions.
 
 ---
 
-## ৩. গিটহাব অটো-ডিপ্লয়মেন্ট ওয়েবমডেল সেটআপ (GitHub Webhook)
+## 3. GitHub Auto-Deployment Webhook Setup
 
-যখনই আপনি লোকাল কম্পিউটারে কাজ করে গিটহাবে `git push` করবেন, সাথে সাথে গিটহাব আপনার সিপ্যানেল সার্ভারে ওয়েবমডেলের মাধ্যমে সিগন্যাল পাঠাবে এবং সার্ভার অটোমেটিক আপডেট হয়ে যাবে।
+Whenever you push changes to the `main` branch on GitHub, GitHub notifies your cPanel endpoint to automatically pull and refresh the live site.
 
-### গিটহাবে ওয়েবমডেল যুক্ত করার ধাপসমূহ:
-
-1. আপনার গিটহাব রিপোজিটরিতে যান:
+### Steps to Add the Webhook in GitHub:
+1. Open your GitHub repository:
    `https://github.com/farukmail01-bit/softtexfashions`
-2. উপরে **Settings** ট্যাবে ক্লিক করুন।
-3. বামদিকের মেন্যু থেকে **Webhooks** সিলেক্ট করুন এবং **Add webhook** বাটনে ক্লিক করুন।
-4. নিচের তথ্যগুলো দিয়ে ফর্মটি পূরণ করুন:
+2. Go to **Settings** -> **Webhooks** -> **Add webhook**.
+3. Fill in the fields as follows:
    - **Payload URL:**
      `https://yourdomain.com/deploy.php`
-     *(অথবা: `https://yourdomain.com/api/deploy-webhook`)*
+     *(or `https://yourdomain.com/api/deploy-webhook`)*
    - **Content type:**
-     `application/json` (অবশ্যই এটি নির্বাচন করবেন)
+     `application/json` (required)
    - **Secret:**
-     `.env` ফাইলে দেওয়া `DEPLOY_SECRET` এর মান (ডিফল্ট: `softtex_auto_deploy_key_2026`)
+     The `DEPLOY_SECRET` value from `.env` (default: `softtex_auto_deploy_key_2026`)
    - **SSL verification:**
-     `Enable SSL verification` (যদি সাইটে SSL সক্রিয় থাকে)
+     `Enable SSL verification` (if HTTPS/SSL is active)
    - **Which events would you like to trigger this webhook?**
-     `Just the push event.` নির্বাচন করুন।
+     Select `Just the push event.`
    - **Active:**
-     চেকবক্সে টিক দিন।
-5. **Add webhook** বাটনে ক্লিক করুন।
+     Checked.
+4. Click **Add webhook**.
 
-গিটহাব সাথে সাথে একটি টেস্ট পিং পাঠাবে এবং সবুজ টিক চিহ্ন (HTTP 200 OK) দেখতে পাবেন।
-
----
-
-## ৪. ওয়েবমডেল যেভাবে স্বয়ংক্রিয় ডিপ্লয় পরিচালনা করে
-
-একটি পুশ পাওয়া মাত্রই সার্ভারে নিচের কাজগুলো স্বয়ংক্রিয়ভাবে ধাপে ধাপে সম্পন্ন হয়:
-1. **HMAC-SHA256 সিকিউরিটি ভেরিফিকেশন:** গিটহাবের সিক্রেট কি সঠিক কিনা তা যাচাই করে অননুমোদিত অ্যাক্সেস ব্লক করা হয়।
-2. **Git Fetch & Reset:** `git fetch origin main` এবং `git reset --hard origin/main` চালিয়ে নতুন কোড সার্ভারে নামিয়ে নেওয়া হয়।
-3. **Database Migration:** নতুন কোনো ডাটাবেজ মাইগ্রেশন থাকলে `php artisan migrate --force` স্বয়ংক্রিয়ভাবে চালানো হয়।
-4. **Cache Optimization:** পুরনো ক্যাশ মুছে `php artisan optimize:clear` ও নতুন ক্যাশ তৈরি (`config:cache`, `route:cache`, `view:cache`) করা হয়।
-5. **Permission Self-Healing:** `storage` ও `bootstrap/cache` ফোল্ডারের পারমিশন নিজে থেকেই ঠিক করে নেওয়া হয়।
-6. **Detailed Audit Log:** প্রতিটি ডিপ্লয়মেন্টের ফলাফল `storage/logs/deploy.log` ফাইলে রেকর্ড করা হয়।
+GitHub will send a test ping immediately and show a green check (`HTTP 200 OK`).
 
 ---
 
-## ৫. ডিপ্লয়মেন্ট স্ট্যাটাস ও লগ ব্রাউজার থেকে চেক করার নিয়ম
+## 4. How the Automated Deployment Pipeline Works
 
-সিপ্যানেলে লগইন না করেই যেকোনো সময় ব্রাউজার থেকে সর্বশেষ ডিপ্লয়মেন্ট সফল হয়েছে কিনা তা দেখতে পারবেন:
+Upon receiving a valid push webhook, the server executes these steps automatically:
+1. **HMAC-SHA256 Signature Verification:** Validates the GitHub secret token and rejects unauthorized requests.
+2. **Git Fetch & Reset:** Runs `git fetch origin main` and `git reset --hard origin/main` to pull the latest build cleanly.
+3. **Database Migration:** Automatically executes `php artisan migrate --force` when new migrations exist.
+4. **Cache Optimization:** Clears stale caches (`php artisan optimize:clear`) and rebuilds production config/route/view caches.
+5. **Permission Self-Healing:** Ensures `storage/` and `bootstrap/cache/` permissions remain writable.
+6. **Detailed Audit Log:** Records every deployment run in `storage/logs/deploy.log`.
 
-- **ব্রাউজার URL:**
+---
+
+## 5. Checking Deployment Status & Logs from Browser
+
+You can inspect the latest deployment status directly from a browser without logging into cPanel:
+- **Status URL:**
   `https://yourdomain.com/deploy.php?secret=softtex_auto_deploy_key_2026`
-  *(অথবা: `https://yourdomain.com/api/deploy-webhook/status?secret=softtex_auto_deploy_key_2026`)*
+  *(or `https://yourdomain.com/api/deploy-webhook/status?secret=softtex_auto_deploy_key_2026`)*
 
-এতে গিট স্ট্যাটাস, ব্রাঞ্চ ইনফো এবং সর্বশেষ ৫০টি ডিপ্লয়মেন্ট লগের পূর্ণ বিবরণ স্ক্রিনে প্রদর্শিত হবে।
+This displays the current Git status, branch info, and the last 50 lines of `deploy.log`.
 
 ---
 
-## ৬. এডমিন প্যানেল ক্রেডেনশিয়াল (Default Credentials)
+## 6. Default Admin Panel Credentials
 
-- **এডমিন প্যানেল URL:** `https://yourdomain.com/admin`
-- **ইমেইল:** `admin@softtexfashions.com`
-- **পাসওয়ার্ড:** `softtex2026`
+- **Admin Panel URL:** `https://yourdomain.com/admin`
+- **Email:** `admin@softtexfashions.com`
+- **Password:** `softtex2026`

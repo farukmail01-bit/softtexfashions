@@ -55,7 +55,7 @@ export default function AdminProfile() {
   };
 
   return (
-    <div className="max-w-4xl space-y-6 pb-10">
+    <div className="w-full max-w-none space-y-6 pb-10">
       {/* Profile Hero Card (Clean Light) */}
       <div className="relative overflow-hidden rounded-2xl bg-white text-slate-900 p-6 shadow-2xs border border-slate-200/90">
         <div className="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-amber-500/10 blur-2xl pointer-events-none" />
