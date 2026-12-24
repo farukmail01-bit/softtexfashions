@@ -41,6 +41,15 @@ class SiteSetting extends Model
             return $value;
         }
 
+        $phonePattern = '/(?:\+?880?[\s\-]*)?0?1612[\s\-]*844[\s\-]*020/i';
+
+        if (preg_match('/^(?:\+?880?[\s\-]*)?0?1612[\s\-]*844[\s\-]*020$/i', trim($value))) {
+            return '+880 1734-364697';
+        }
+
+        $value = preg_replace($phonePattern, '+880 1734-364697', $value);
+        $value = preg_replace('/(?:\+880\s*){2,}1734-364697/', '+880 1734-364697', $value);
+
         if (self::isLegacyUttaraAddress($value)) {
             return $multiline
                 ? self::CORPORATE_ADDRESS

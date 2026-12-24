@@ -48,8 +48,8 @@ return new class extends Migration
                 DB::table('pages')
                     ->where('id', $contactPage->id)
                     ->update([
-                        'content' => 'Office: ' . self::INLINE_ADDRESS . ' Phone: +880 1904 464294, Tel: +880 1612 844020. Email: info@softtexfashions.com',
-                        'meta_description' => 'Get in touch with Softtex Fashions Wear Limited. Head office: House # 53/55(3A floor), Road # 20., Nikunja-2, Khilkhet, Dhaka -1229., Bangladesh. Phone: +880 1904 464294, Tel: +880 1612 844020. Email: info@softtexfashions.com',
+                        'content' => 'Office: ' . self::INLINE_ADDRESS . ' Phone: +880 1904 464294, Tel: +880 1734-364697. Email: info@softtexfashions.com',
+                        'meta_description' => 'Get in touch with Softtex Fashions Wear Limited. Head office: House # 53/55(3A floor), Road # 20., Nikunja-2, Khilkhet, Dhaka -1229., Bangladesh. Phone: +880 1904 464294, Tel: +880 1734-364697. Email: info@softtexfashions.com',
                         'sections_data' => json_encode($sections, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                         'updated_at' => now(),
                     ]);
