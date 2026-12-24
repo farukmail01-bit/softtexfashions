@@ -5501,7 +5501,7 @@ nav.softtex-editorial-nav,
     align-items: center;
     gap: 28px;
 }
-nav a,
+nav:not(.softtex-admin-shell *) a,
 .softtex-editorial-nav a {
     font-size: 13px;
     font-weight: 500;
@@ -5510,14 +5510,14 @@ nav a,
     color: var(--ink);
     text-decoration: none !important;
 }
-nav a:hover,
-nav a.on,
+nav:not(.softtex-admin-shell *) a:hover,
+nav:not(.softtex-admin-shell *) a.on,
 .softtex-editorial-nav a:hover,
 .softtex-editorial-nav a.on {
     color: var(--bz) !important;
     border-color: var(--bz) !important;
 }
-nav a.btn,
+nav:not(.softtex-admin-shell *) a.btn,
 .softtex-editorial-nav a.btn {
     padding: 11px 20px;
     border: 0;
@@ -6154,14 +6154,14 @@ footer p,
         display: none !important;
     }
 }
-nav .sub a,
+nav:not(.softtex-admin-shell *) .sub a,
 .softtex-editorial-nav .sub a {
     display: block;
     padding: 10px 18px;
     border: 0;
     color: var(--ink);
 }
-nav .sub a:hover,
+nav:not(.softtex-admin-shell *) .sub a:hover,
 .softtex-editorial-nav .sub a:hover {
     background: var(--bg2);
     color: var(--bz) !important;
@@ -6391,7 +6391,7 @@ nav .sub a:hover,
     .softtex-editorial-menu-toggle {
         display: block !important;
     }
-    nav,
+    nav:not(.softtex-admin-shell *),
     .softtex-editorial-nav {
         display: none;
         position: absolute;
@@ -6406,16 +6406,16 @@ nav .sub a:hover,
         padding: 8px 22px 20px;
         box-shadow: 0 16px 32px rgba(15, 36, 56, 0.12);
     }
-    nav.open,
+    nav:not(.softtex-admin-shell *).open,
     .softtex-editorial-nav.open {
         display: flex !important;
     }
-    nav a,
+    nav:not(.softtex-admin-shell *) a,
     .softtex-editorial-nav a {
         padding: 12px 0;
         border: 0;
     }
-    nav a.btn,
+    nav:not(.softtex-admin-shell *) a.btn,
     .softtex-editorial-nav a.btn {
         margin: 8px 0 0;
         text-align: center;
@@ -6433,7 +6433,7 @@ nav .sub a:hover,
     .sub.open {
         display: block !important;
     }
-    nav .sub a,
+    nav:not(.softtex-admin-shell *) .sub a,
     .softtex-editorial-nav .sub a {
         padding: 8px 0;
     }

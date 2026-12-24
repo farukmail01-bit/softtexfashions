@@ -219,15 +219,15 @@ export default function AdminLayout({ children }) {
       <aside
         className={`${
           mobileMenuOpen ? 'fixed inset-y-0 left-0 flex w-72' : 'hidden'
-        } md:flex md:h-full md:w-[264px] bg-white text-slate-700 border-r border-slate-200/90 flex-shrink-0 flex-col justify-between z-50 shadow-2xs`}
+        } md:flex md:h-full md:w-64 bg-white text-slate-700 border-r border-slate-200/90 flex-shrink-0 flex-col justify-between z-50`}
       >
         {/* Top Brand + Scrollable Nav */}
         <div className="flex flex-col min-h-0 flex-1">
           {/* Brand header */}
-          <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between shrink-0">
-            <Link to="/admin" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 group min-w-0">
+          <div className="px-4 h-14 border-b border-slate-100 flex items-center justify-between shrink-0">
+            <Link to="/admin" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2.5 group min-w-0">
               <div className="relative shrink-0">
-                <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center p-1 overflow-hidden shadow-2xs group-hover:scale-105 transition">
+                <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center p-1 overflow-hidden shadow-2xs">
                   <img
                     src={brandLogoSrc}
                     alt="Softtex Logo"
@@ -237,14 +237,14 @@ export default function AdminLayout({ children }) {
                     }}
                   />
                 </div>
-                <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white" />
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white" />
               </div>
               <div className="min-w-0">
-                <div className="font-extrabold text-sm tracking-tight text-slate-900 group-hover:text-amber-600 transition flex items-center gap-1.5 truncate">
-                  <span>SOFTTEX CMS</span>
+                <div className="font-extrabold text-[13.5px] tracking-tight text-slate-900 group-hover:text-amber-700 transition truncate leading-none">
+                  SOFTTEX CMS
                 </div>
-                <div className="text-[11px] text-slate-400 flex items-center gap-1.5 font-medium mt-0.5">
-                  <span className="px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 border border-amber-200/80 font-bold font-mono text-[10px]">
+                <div className="text-[10px] text-slate-400 flex items-center gap-1.5 font-medium mt-1 leading-none">
+                  <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200/70 font-bold font-mono text-[9px]">
                     v2.5
                   </span>
                   <span className="truncate text-slate-500">Admin Panel</span>
@@ -263,10 +263,10 @@ export default function AdminLayout({ children }) {
           </div>
 
           {/* Categorized Navigation Links */}
-          <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-4">
+          <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
             {navGroups.map((group) => (
               <div key={group.title} className="space-y-1">
-                <div className="px-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400/90">
                   {group.title}
                 </div>
 
@@ -282,10 +282,11 @@ export default function AdminLayout({ children }) {
                         to={item.path}
                         end={item.exact}
                         onClick={() => setMobileMenuOpen(false)}
-                        className={`relative flex items-center justify-between px-2.5 py-1.5 rounded-xl transition-all duration-150 group ${
+                        title={item.desc}
+                        className={`relative flex items-center justify-between px-3 py-2 rounded-lg text-[13px] transition-colors duration-150 group ${
                           isItemActive
-                            ? 'bg-amber-50/90 text-amber-950 border border-amber-200/90 shadow-2xs'
-                            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 border border-transparent'
+                            ? 'bg-amber-50 text-amber-950 font-semibold border border-amber-200/80 shadow-2xs'
+                            : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-100/80 border border-transparent'
                         }`}
                       >
                         {isItemActive && (
@@ -293,32 +294,20 @@ export default function AdminLayout({ children }) {
                         )}
 
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div
-                            className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-all ${
+                          <item.icon
+                            className={`w-4 h-4 shrink-0 transition-colors ${
                               isItemActive
-                                ? 'bg-amber-500 text-slate-950 shadow-2xs'
-                                : 'bg-slate-100 text-slate-500 group-hover:bg-white group-hover:text-amber-600 group-hover:shadow-2xs'
+                                ? 'text-amber-600'
+                                : 'text-slate-400 group-hover:text-slate-700'
                             }`}
-                          >
-                            <item.icon className="w-3.5 h-3.5" />
-                          </div>
-
-                          <div className="min-w-0">
-                            <div className={`text-[12.5px] leading-tight truncate ${isItemActive ? 'font-bold text-slate-900' : 'font-semibold text-slate-700 group-hover:text-slate-900'}`}>
-                              {item.label}
-                            </div>
-                            <div className={`text-[10px] truncate ${isItemActive ? 'text-amber-800/75' : 'text-slate-400'}`}>
-                              {item.desc}
-                            </div>
-                          </div>
+                          />
+                          <span className="truncate">{item.label}</span>
                         </div>
 
                         {item.badge ? (
-                          <span className="ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500 text-slate-950 shrink-0">
+                          <span className="ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500 text-slate-950 shrink-0 leading-none">
                             {item.badge}
                           </span>
-                        ) : isItemActive ? (
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mr-1" />
                         ) : null}
                       </NavLink>
                     );
