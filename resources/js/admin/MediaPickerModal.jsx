@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAdmin } from './AdminContext';
+import { assetUrl, fullAssetUrl } from '../utils/asset';
 import {
   UploadCloud,
   Image as ImageIcon,
@@ -26,6 +27,8 @@ export default function MediaPickerModal({
   const { apiFetch, showToast } = useAdmin();
   const [activeTab, setActiveTab] = useState('library'); // 'library' | 'upload'
   const [mediaList, setMediaList] = useState([]);
+  const [foldersMap, setFoldersMap] = useState({});
+  const [totalAllAssets, setTotalAllAssets] = useState(0);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [selectedFolder, setSelectedFolder] = useState('all');
@@ -43,11 +46,13 @@ export default function MediaPickerModal({
       const params = new URLSearchParams();
       if (search) params.append('search', search);
       if (selectedFolder !== 'all') params.append('folder', selectedFolder);
-      params.append('per_page', '60');
+      params.append('per_page', '120');
 
       const res = await apiFetch(`/api/admin/media?${params.toString()}`);
       if (res && res.media) {
         setMediaList(res.media);
+        setFoldersMap(res.folders || {});
+        setTotalAllAssets(res.total_all ?? res.total ?? res.media.length);
         // If current selected item is not in list, pick first
         if (!selectedItem && res.media.length > 0) {
           setSelectedItem(res.media[0]);
@@ -119,7 +124,7 @@ export default function MediaPickerModal({
 
   // Copy URL
   const handleCopyUrl = (url) => {
-    navigator.clipboard.writeText(url);
+    navigator.clipboard.writeText(fullAssetUrl(url));
     showToast('Direct image URL copied to clipboard!', 'info');
   };
 
@@ -250,12 +255,23 @@ export default function MediaPickerModal({
                       onChange={(e) => setSelectedFolder(e.target.value)}
                       className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"
                     >
-                      <option value="all">All Folders ({mediaList.length})</option>
-                      <option value="uploads">Uploads</option>
-                      <option value="products_mens">Mens Products</option>
-                      <option value="products_polo">Polo Products</option>
-                      <option value="buyer_brands">Buyer Logos</option>
-                      <option value="certifications">Compliance Logos</option>
+                      <option value="all">All Folders ({totalAllAssets || mediaList.length})</option>
+                      {Object.keys(foldersMap).length > 0 ? (
+                        Object.entries(foldersMap).map(([key, count]) => (
+                          <option key={key} value={key}>
+                            {key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())} ({count})
+                          </option>
+                        ))
+                      ) : (
+                        <>
+                          <option value="uploads">Uploads</option>
+                          <option value="products_mens">Mens Products</option>
+                          <option value="products_polo">Polo Products</option>
+                          <option value="products_kids">Kids Collection</option>
+                          <option value="buyer_brands">Buyer Logos</option>
+                          <option value="certifications">Compliance Logos</option>
+                        </>
+                      )}
                     </select>
 
                     <button
@@ -286,6 +302,7 @@ export default function MediaPickerModal({
                     <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
                       {mediaList.map((item) => {
                         const isSelected = selectedItem?.id === item.id;
+                        const resolvedSrc = assetUrl(item.file_path || item.file_url);
                         return (
                           <div
                             key={item.id}
@@ -297,10 +314,15 @@ export default function MediaPickerModal({
                             }`}
                           >
                             <img
-                              src={item.file_url}
+                              src={resolvedSrc}
                               alt={item.alt_text || item.original_name}
                               className="w-full h-full object-cover group-hover:scale-105 transition duration-200"
                               loading="lazy"
+                              onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = assetUrl('images/softtex-logo.png');
+                                e.currentTarget.className = 'w-full h-full object-contain p-4 opacity-50';
+                              }}
                             />
 
                             {/* Active check indicator */}
@@ -333,7 +355,7 @@ export default function MediaPickerModal({
                     {/* Preview Thumbnail */}
                     <div className="aspect-video w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200 relative flex items-center justify-center">
                       <img
-                        src={selectedItem.file_url}
+                        src={assetUrl(selectedItem.file_path || selectedItem.file_url)}
                         alt={selectedItem.alt_text || ''}
                         className="max-h-full max-w-full object-contain"
                       />
@@ -368,7 +390,7 @@ export default function MediaPickerModal({
                     <div className="space-y-2 pt-2 border-t border-slate-100">
                       <button
                         type="button"
-                        onClick={() => handleCopyUrl(selectedItem.file_url)}
+                        onClick={() => handleCopyUrl(selectedItem.file_path || selectedItem.file_url)}
                         className="w-full py-1.5 px-3 rounded-lg border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Copy className="w-3.5 h-3.5" />

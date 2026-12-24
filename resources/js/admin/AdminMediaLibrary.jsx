@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAdmin } from './AdminContext';
+import { assetUrl, fullAssetUrl } from '../utils/asset';
 import {
   UploadCloud,
   Image as ImageIcon,
@@ -18,12 +19,39 @@ import {
   List,
   Save,
   CheckCircle,
-  FileText
+  FileText,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
+
+const FOLDER_LABELS = {
+  uploads: 'Uploads',
+  uk_morocco_cmt: 'UK & Morocco C.M.T.',
+  collections: 'Showcase Collections',
+  hero_banners: 'Hero Banners',
+  factory_floors: 'Factory Floors',
+  editorial: 'Editorial Photos',
+  buyer_brands: 'Buyer Brand Logos',
+  certifications: 'Compliance & Audits',
+  products_mens: 'Mens Collection',
+  products_polo: 'Polo Shirts',
+  products_streetwear: 'Streetwear & Hoodies',
+  products_activewear: 'Activewear',
+  products_knit: 'Knitwear & Rich Cotton',
+  products_woven: 'Denim & Woven',
+  products_kids: 'Kids & Infant',
+  general: 'General Assets',
+};
 
 export default function AdminMediaLibrary() {
   const { apiFetch, showToast } = useAdmin();
   const [mediaList, setMediaList] = useState([]);
+  const [foldersMap, setFoldersMap] = useState({});
+  const [totalAssets, setTotalAssets] = useState(0);
+  const [totalAllAssets, setTotalAllAssets] = useState(0);
+  const [page, setPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
+  const [failedIds, setFailedIds] = useState({});
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [selectedFolder, setSelectedFolder] = useState('all');
@@ -41,18 +69,25 @@ export default function AdminMediaLibrary() {
   const fileInputRef = useRef(null);
 
   // Fetch Media List
-  const fetchMedia = async () => {
+  const fetchMedia = async (targetPage = page) => {
     try {
       setLoading(true);
       const params = new URLSearchParams();
       if (search) params.append('search', search);
       if (selectedFolder !== 'all') params.append('folder', selectedFolder);
       if (selectedType !== 'all') params.append('type', selectedType);
-      params.append('per_page', '100');
+      params.append('per_page', '120');
+      params.append('page', String(targetPage));
 
       const res = await apiFetch(`/api/admin/media?${params.toString()}`);
       if (res && res.media) {
         setMediaList(res.media);
+        setTotalAssets(res.total ?? res.media.length);
+        setTotalAllAssets(res.total_all ?? res.total ?? res.media.length);
+        setFoldersMap(res.folders || {});
+        setPage(res.current_page || 1);
+        setLastPage(res.last_page || 1);
+        setFailedIds({});
       }
     } catch (err) {
       showToast(err.message || 'Failed to fetch media assets', 'error');
@@ -62,7 +97,8 @@ export default function AdminMediaLibrary() {
   };
 
   useEffect(() => {
-    fetchMedia();
+    setPage(1);
+    fetchMedia(1);
   }, [search, selectedFolder, selectedType]);
 
   // Handle Multi-file Upload
@@ -159,10 +195,13 @@ export default function AdminMediaLibrary() {
   };
 
   // Copy Direct Link
-  const copyLink = (url) => {
-    navigator.clipboard.writeText(url);
+  const copyLink = (itemOrUrl) => {
+    const raw = typeof itemOrUrl === 'string' ? itemOrUrl : (itemOrUrl?.file_path || itemOrUrl?.file_url);
+    navigator.clipboard.writeText(fullAssetUrl(raw));
     showToast('Direct image URL copied to clipboard!', 'info');
   };
+
+  const getPreviewSrc = (item) => assetUrl(item?.file_path || item?.file_url || '');
 
   return (
     <div className="space-y-4 w-full pb-12">
@@ -264,16 +303,20 @@ export default function AdminMediaLibrary() {
             onChange={(e) => setSelectedFolder(e.target.value)}
             className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"
           >
-            <option value="all">All Folders ({mediaList.length})</option>
-            <option value="uploads">Uploads</option>
-            <option value="products_mens">Mens Collection</option>
-            <option value="products_polo">Polo Shirts</option>
-            <option value="products_streetwear">Streetwear &amp; Hoodies</option>
-            <option value="products_activewear">Activewear</option>
-            <option value="products_woven">Denim &amp; Woven</option>
-            <option value="products_kids">Kids &amp; Infant</option>
-            <option value="buyer_brands">Buyer Brand Logos</option>
-            <option value="certifications">Compliance &amp; Audits</option>
+            <option value="all">All Folders ({totalAllAssets || mediaList.length})</option>
+            {Object.keys(foldersMap).length > 0 ? (
+              Object.entries(foldersMap).map(([folderKey, count]) => (
+                <option key={folderKey} value={folderKey}>
+                  {FOLDER_LABELS[folderKey] || folderKey.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())} ({count})
+                </option>
+              ))
+            ) : (
+              Object.entries(FOLDER_LABELS).map(([folderKey, label]) => (
+                <option key={folderKey} value={folderKey}>
+                  {label}
+                </option>
+              ))
+            )}
           </select>
 
           {/* Type Filter */}
@@ -288,28 +331,35 @@ export default function AdminMediaLibrary() {
           </select>
         </div>
 
-        {/* View Layout Toggle */}
-        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-          <button
-            type="button"
-            onClick={() => setViewMode('grid')}
-            className={`p-1.5 rounded-lg transition cursor-pointer ${
-              viewMode === 'grid' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'
-            }`}
-            title="Grid View"
-          >
-            <Grid className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode('list')}
-            className={`p-1.5 rounded-lg transition cursor-pointer ${
-              viewMode === 'list' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'
-            }`}
-            title="List View"
-          >
-            <List className="w-4 h-4" />
-          </button>
+        <div className="flex items-center gap-3">
+          <span className="text-[11px] font-medium text-slate-500 hidden sm:inline">
+            Showing <strong className="text-slate-800">{mediaList.length}</strong> of{' '}
+            <strong className="text-slate-800">{totalAssets}</strong>
+          </span>
+
+          {/* View Layout Toggle */}
+          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              className={`p-1.5 rounded-lg transition cursor-pointer ${
+                viewMode === 'grid' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'
+              }`}
+              title="Grid View"
+            >
+              <Grid className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={`p-1.5 rounded-lg transition cursor-pointer ${
+                viewMode === 'list' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'
+              }`}
+              title="List View"
+            >
+              <List className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -324,40 +374,54 @@ export default function AdminMediaLibrary() {
           <ImageIcon className="w-12 h-12 mx-auto text-slate-300" />
           <h3 className="text-base font-bold text-slate-900">No media assets found</h3>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            Upload images from your computer or click "Sync Server Assets" to index existing catalog photos.
+            Upload images from your computer or click &ldquo;Sync Assets&rdquo; to index existing catalog photos.
           </p>
         </div>
       ) : viewMode === 'grid' ? (
         /* GRID VIEW */
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-          {mediaList.map((item) => (
-            <div
-              key={item.id}
-              onClick={() => setSelectedItem(item)}
-              className="group bg-white rounded-2xl border border-slate-200/90 hover:border-amber-500 hover:shadow-md transition overflow-hidden cursor-pointer flex flex-col justify-between"
-            >
-              <div className="aspect-square bg-slate-100 overflow-hidden relative flex items-center justify-center">
-                <img
-                  src={item.file_url}
-                  alt={item.alt_text || item.original_name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition duration-200"
-                  loading="lazy"
-                />
-                <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-slate-950/75 text-white font-mono text-[9px] backdrop-blur-xs">
-                  {item.formatted_size}
-                </span>
-              </div>
+          {mediaList.map((item) => {
+            const imgSrc = getPreviewSrc(item);
+            const isFailed = Boolean(failedIds[item.id]);
+            return (
+              <div
+                key={item.id}
+                onClick={() => setSelectedItem(item)}
+                className="group bg-white rounded-2xl border border-slate-200/90 hover:border-amber-500 hover:shadow-md transition overflow-hidden cursor-pointer flex flex-col justify-between"
+              >
+                <div className="aspect-square bg-slate-100 overflow-hidden relative flex items-center justify-center">
+                  {isFailed ? (
+                    <div className="flex flex-col items-center justify-center gap-1.5 p-3 text-center text-slate-400">
+                      <ImageIcon className="w-7 h-7 text-slate-300" />
+                      <span className="text-[10px] font-mono break-all line-clamp-2">
+                        {item.filename || item.original_name}
+                      </span>
+                    </div>
+                  ) : (
+                    <img
+                      src={imgSrc}
+                      alt={item.alt_text || item.original_name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition duration-200"
+                      loading="lazy"
+                      onError={() => setFailedIds((prev) => ({ ...prev, [item.id]: true }))}
+                    />
+                  )}
+                  <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-slate-950/75 text-white font-mono text-[9px] backdrop-blur-xs">
+                    {item.formatted_size}
+                  </span>
+                </div>
 
-              <div className="p-2.5">
-                <p className="font-bold text-xs text-slate-900 truncate" title={item.original_name}>
-                  {item.original_name}
-                </p>
-                <p className="text-[10px] text-slate-400 font-mono mt-0.5">
-                  {item.dimensions || item.folder}
-                </p>
+                <div className="p-2.5">
+                  <p className="font-bold text-xs text-slate-900 truncate" title={item.original_name}>
+                    {item.original_name}
+                  </p>
+                  <p className="text-[10px] text-slate-400 font-mono mt-0.5">
+                    {item.dimensions || item.folder}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         /* LIST TABLE VIEW */
@@ -374,50 +438,91 @@ export default function AdminMediaLibrary() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {mediaList.map((item) => (
-                <tr
-                  key={item.id}
-                  onClick={() => setSelectedItem(item)}
-                  className="hover:bg-slate-50/80 transition cursor-pointer"
-                >
-                  <td className="py-2.5 px-4">
-                    <img
-                      src={item.file_url}
-                      alt=""
-                      className="w-10 h-10 rounded-lg object-cover border border-slate-200"
-                    />
-                  </td>
-                  <td className="py-2.5 px-4 font-bold text-slate-900 max-w-xs truncate">
-                    {item.original_name}
-                  </td>
-                  <td className="py-2.5 px-4">
-                    <span className="px-2 py-0.5 rounded-md bg-slate-100 font-mono text-[10px] text-slate-600">
-                      {item.folder}
-                    </span>
-                  </td>
-                  <td className="py-2.5 px-4 font-mono text-slate-500">
-                    {item.dimensions}
-                  </td>
-                  <td className="py-2.5 px-4 font-mono text-slate-500">
-                    {item.formatted_size}
-                  </td>
-                  <td className="py-2.5 px-4 text-right">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        copyLink(item.file_url);
-                      }}
-                      className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800"
-                      title="Copy URL"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {mediaList.map((item) => {
+                const imgSrc = getPreviewSrc(item);
+                const isFailed = Boolean(failedIds[item.id]);
+                return (
+                  <tr
+                    key={item.id}
+                    onClick={() => setSelectedItem(item)}
+                    className="hover:bg-slate-50/80 transition cursor-pointer"
+                  >
+                    <td className="py-2.5 px-4">
+                      {isFailed ? (
+                        <div className="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400">
+                          <ImageIcon className="w-4 h-4" />
+                        </div>
+                      ) : (
+                        <img
+                          src={imgSrc}
+                          alt={item.alt_text || ''}
+                          className="w-10 h-10 rounded-lg object-cover border border-slate-200 bg-slate-50"
+                          onError={() => setFailedIds((prev) => ({ ...prev, [item.id]: true }))}
+                        />
+                      )}
+                    </td>
+                    <td className="py-2.5 px-4 font-bold text-slate-900 max-w-xs truncate">
+                      {item.original_name}
+                    </td>
+                    <td className="py-2.5 px-4">
+                      <span className="px-2 py-0.5 rounded-md bg-slate-100 font-mono text-[10px] text-slate-600">
+                        {FOLDER_LABELS[item.folder] || item.folder}
+                      </span>
+                    </td>
+                    <td className="py-2.5 px-4 font-mono text-slate-500">
+                      {item.dimensions}
+                    </td>
+                    <td className="py-2.5 px-4 font-mono text-slate-500">
+                      {item.formatted_size}
+                    </td>
+                    <td className="py-2.5 px-4 text-right">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          copyLink(item);
+                        }}
+                        className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 cursor-pointer"
+                        title="Copy URL"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* Pagination Controls */}
+      {lastPage > 1 && !loading && (
+        <div className="flex items-center justify-between bg-white px-4 py-3 rounded-2xl border border-slate-200/90 shadow-2xs text-xs">
+          <span className="text-slate-500">
+            Page <strong className="text-slate-900">{page}</strong> of{' '}
+            <strong className="text-slate-900">{lastPage}</strong> ({totalAssets} assets)
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => fetchMedia(page - 1)}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+              <span>Previous</span>
+            </button>
+            <button
+              type="button"
+              disabled={page >= lastPage}
+              onClick={() => fetchMedia(page + 1)}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+            >
+              <span>Next</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       )}
 
@@ -446,12 +551,12 @@ export default function AdminMediaLibrary() {
             {/* High-res Image Preview */}
             <div className="aspect-video w-full rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center relative">
               <img
-                src={selectedItem.file_url}
+                src={getPreviewSrc(selectedItem)}
                 alt={selectedItem.alt_text || ''}
                 className="max-h-full max-w-full object-contain"
               />
               <a
-                href={selectedItem.file_url}
+                href={getPreviewSrc(selectedItem)}
                 target="_blank"
                 rel="noreferrer"
                 className="absolute top-2 right-2 p-1.5 rounded-lg bg-white/90 text-slate-700 hover:text-slate-950 shadow-xs"
@@ -477,7 +582,7 @@ export default function AdminMediaLibrary() {
               </div>
               <div>
                 <span className="text-[10px] text-slate-400 block uppercase">Folder</span>
-                <strong className="text-slate-800">{selectedItem.folder}</strong>
+                <strong className="text-slate-800">{FOLDER_LABELS[selectedItem.folder] || selectedItem.folder}</strong>
               </div>
             </div>
 
@@ -516,12 +621,12 @@ export default function AdminMediaLibrary() {
                   <input
                     type="text"
                     readOnly
-                    value={selectedItem.file_url || ''}
+                    value={fullAssetUrl(selectedItem.file_path || selectedItem.file_url) || ''}
                     className="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-[11px] text-slate-600 font-mono select-all"
                   />
                   <button
                     type="button"
-                    onClick={() => copyLink(selectedItem.file_url)}
+                    onClick={() => copyLink(selectedItem)}
                     className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shrink-0 flex items-center gap-1.5 cursor-pointer"
                   >
                     <Copy className="w-3.5 h-3.5" />

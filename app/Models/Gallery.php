@@ -24,4 +24,18 @@ class Gallery extends Model
         'is_active' => 'boolean',
         'order' => 'integer',
     ];
+
+    public function getImageUrlAttribute($value): string
+    {
+        $raw = trim((string) $value);
+        if ($raw === '') {
+            return '';
+        }
+
+        if (preg_match('#^https?://(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(?::\d+)?/(.*)$#i', $raw, $m)) {
+            return ltrim($m[1], '/');
+        }
+
+        return $raw;
+    }
 }

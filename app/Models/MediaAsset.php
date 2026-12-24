@@ -30,6 +30,38 @@ class MediaAsset extends Model
     ];
 
     /**
+     * Always resolve file_url to a browser-safe path relative to the active request
+     * so stale APP_URL=http://localhost or HTTP/HTTPS mismatches never break Media Library images.
+     */
+    public function getFileUrlAttribute($value): string
+    {
+        $basePrefix = '';
+        try {
+            if (app()->bound('request') && !app()->runningInConsole()) {
+                $basePrefix = rtrim((string) request()->getBaseUrl(), '/');
+            }
+        } catch (\Throwable $e) {
+            $basePrefix = '';
+        }
+
+        $filePath = ltrim((string) ($this->attributes['file_path'] ?? ''), '/');
+        if ($filePath !== '') {
+            return $basePrefix . '/' . $filePath;
+        }
+
+        $raw = trim((string) $value);
+        if ($raw === '') {
+            return '';
+        }
+
+        if (preg_match('#^https?://(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(?::\d+)?(/.*)$#i', $raw, $m)) {
+            return $basePrefix . $m[1];
+        }
+
+        return $raw;
+    }
+
+    /**
      * Get human-readable file size (e.g. 1.2 MB, 340 KB)
      */
     public function getFormattedSizeAttribute(): string

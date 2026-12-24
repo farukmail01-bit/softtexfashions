@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAdmin } from './AdminContext';
+import { assetUrl } from '../utils/asset';
 import {
   LayoutDashboard,
   FileText,
@@ -13,14 +14,9 @@ import {
   X,
   Shield,
   Layers,
-  ChevronRight,
   Bell,
-  Search,
   Database,
-  CheckCircle,
-  Activity,
   Sparkles,
-  Command,
 } from 'lucide-react';
 
 export default function AdminLayout({ children }) {
@@ -52,21 +48,81 @@ export default function AdminLayout({ children }) {
     navigate('/admin/login');
   };
 
-  const navItems = [
-    { label: 'Dashboard', path: '/admin', icon: LayoutDashboard, exact: true },
-    { label: 'Pages Management', path: '/admin/pages', icon: FileText },
+  const unreadCount = systemStats?.unread_messages || systemStats?.pending_rfqs || null;
+
+  const navGroups = [
     {
-      label: 'Inquiries & RFQs',
-      path: '/admin/inquiries',
-      icon: Inbox,
-      badge: systemStats?.unread_messages || systemStats?.pending_rfqs || null,
+      title: 'Overview',
+      items: [
+        {
+          label: 'Dashboard',
+          desc: 'KPIs & live activity',
+          path: '/admin',
+          icon: LayoutDashboard,
+          exact: true,
+        },
+      ],
     },
-    { label: 'Product Galleries', path: '/admin/galleries', icon: Image },
-    { label: 'Media Library', path: '/admin/media', icon: Layers },
-    { label: 'SEO Blog & AI Studio', path: '/admin/blog', icon: Sparkles },
-    { label: 'Security & Speed', path: '/admin/security', icon: Shield },
-    { label: 'Site Settings', path: '/admin/settings', icon: Settings },
+    {
+      title: 'Content & Media',
+      items: [
+        {
+          label: 'Pages Management',
+          desc: 'Home, About & Contact',
+          path: '/admin/pages',
+          icon: FileText,
+        },
+        {
+          label: 'Product Galleries',
+          desc: 'Brand & style catalog',
+          path: '/admin/galleries',
+          icon: Image,
+        },
+        {
+          label: 'Media Library',
+          desc: 'Photos, logos & PDFs',
+          path: '/admin/media',
+          icon: Layers,
+        },
+        {
+          label: 'Inquiries & RFQs',
+          desc: 'Buyer quotes & leads',
+          path: '/admin/inquiries',
+          icon: Inbox,
+          badge: unreadCount,
+        },
+      ],
+    },
+    {
+      title: 'Growth & System',
+      items: [
+        {
+          label: 'SEO Blog & AI Studio',
+          desc: 'Articles & keywords',
+          path: '/admin/blog',
+          icon: Sparkles,
+        },
+        {
+          label: 'Security & Speed',
+          desc: 'Firewall & cache',
+          path: '/admin/security',
+          icon: Shield,
+        },
+        {
+          label: 'Site Settings',
+          desc: 'Branding & contacts',
+          path: '/admin/settings',
+          icon: Settings,
+        },
+      ],
+    },
   ];
+
+  const brandLogoRaw =
+    typeof window !== 'undefined'
+      ? window.__SOFTTEX_SETTINGS__?.admin_logo || window.__SOFTTEX_SETTINGS__?.site_logo || 'images/softtex-logo.png'
+      : 'images/softtex-logo.png';
+  const brandLogoSrc = assetUrl(brandLogoRaw);
 
   // Compute breadcrumbs
   const path = location.pathname.replace(/^\/admin/, '') || '';
@@ -86,132 +142,175 @@ export default function AdminLayout({ children }) {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col md:flex-row font-sans selection:bg-amber-500/20 selection:text-amber-900">
       {/* Mobile Top Bar */}
-      <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white border-b border-slate-200 sticky top-0 z-50 shadow-xs">
+      <div className="md:hidden flex items-center justify-between px-4 py-3 bg-[#0b1729] text-white border-b border-slate-800 sticky top-0 z-50 shadow-sm">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center text-slate-950 font-black text-sm shadow-xs">
-            ST
+          <div className="w-8 h-8 rounded-lg bg-white p-1 flex items-center justify-center shadow-xs overflow-hidden">
+            <img src={brandLogoSrc} alt="Softtex" className="w-full h-full object-contain" />
           </div>
-          <span className="font-extrabold text-sm tracking-wider text-slate-900">SOFTTEX CMS</span>
+          <div>
+            <span className="font-extrabold text-sm tracking-wide text-white block leading-none">SOFTTEX CMS</span>
+            <span className="text-[10px] text-amber-400 font-semibold">Admin Panel</span>
+          </div>
         </div>
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-2 rounded-lg bg-slate-100 text-slate-700 hover:text-slate-900"
+          className="p-2 rounded-lg bg-white/10 text-slate-200 hover:bg-white/20 hover:text-white transition cursor-pointer"
+          aria-label="Toggle Menu"
         >
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </div>
 
-      {/* Sidebar Navigation */}
+      {/* Mobile Backdrop */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 md:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      {/* Executive Deep-Navy Sidebar Navigation */}
       <aside
         className={`${
-          mobileMenuOpen ? 'block fixed inset-0' : 'hidden'
-        } md:block md:static md:w-64 bg-white border-r border-slate-200/90 flex-shrink-0 flex flex-col justify-between z-40 transition-all shadow-xs`}
+          mobileMenuOpen ? 'fixed inset-y-0 left-0 flex w-72' : 'hidden'
+        } md:flex md:sticky md:top-0 md:h-screen md:w-[272px] bg-gradient-to-b from-[#0b1729] via-[#0f223d] to-[#0a1526] text-slate-200 border-r border-slate-800/80 flex-shrink-0 flex-col justify-between z-50 shadow-xl`}
       >
-        <div>
+        {/* Top Brand + Scrollable Nav */}
+        <div className="flex flex-col min-h-0 flex-1">
           {/* Brand header */}
-          <div className="p-5 border-b border-slate-100">
-            <Link to="/admin" className="flex items-center gap-3 group">
-              <div className="relative">
-                {typeof window !== 'undefined' && (window.__SOFTTEX_SETTINGS__?.admin_logo || window.__SOFTTEX_SETTINGS__?.site_logo) ? (
-                  <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center p-1 overflow-hidden shadow-sm group-hover:scale-105 transition">
-                    <img
-                      src={window.__SOFTTEX_SETTINGS__.admin_logo || window.__SOFTTEX_SETTINGS__.site_logo}
-                      alt="Logo"
-                      className="w-full h-full object-contain"
-                      onError={(e) => { e.target.style.display = 'none'; }}
-                    />
-                  </div>
-                ) : (
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-600 flex items-center justify-center text-slate-950 font-black text-sm shadow-sm group-hover:scale-105 transition">
-                    ST
-                  </div>
-                )}
-                <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white" />
+          <div className="px-4 py-4 border-b border-white/[0.08] flex items-center justify-between">
+            <Link to="/admin" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 group min-w-0">
+              <div className="relative shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-white border border-white/20 flex items-center justify-center p-1.5 overflow-hidden shadow-md group-hover:scale-105 transition">
+                  <img
+                    src={brandLogoSrc}
+                    alt="Softtex Logo"
+                    className="w-full h-full object-contain"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                </div>
+                <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#0b1729]" />
               </div>
-              <div>
-                <div className="font-extrabold text-sm tracking-tight text-slate-900 group-hover:text-amber-600 transition flex items-center gap-1.5">
+              <div className="min-w-0">
+                <div className="font-extrabold text-sm tracking-tight text-white group-hover:text-amber-300 transition flex items-center gap-1.5 truncate">
                   <span>SOFTTEX CMS</span>
                 </div>
-                <div className="text-[11px] text-slate-400 flex items-center gap-1.5 font-medium">
-                  <span className="text-amber-600 font-bold font-mono">v2.5</span>
-                  <span>&bull;</span>
-                  <span>Admin Panel</span>
+                <div className="text-[11px] text-slate-400 flex items-center gap-1.5 font-medium mt-0.5">
+                  <span className="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-400/25 font-bold font-mono text-[10px]">
+                    v2.5
+                  </span>
+                  <span className="truncate text-slate-300/80">Executive Portal</span>
                 </div>
               </div>
             </Link>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              className="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10"
+              aria-label="Close Menu"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
 
-          {/* Navigation Links */}
-          <nav className="p-3.5 space-y-1">
-            <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Core Modules
-            </div>
+          {/* Categorized Navigation Links */}
+          <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+            {navGroups.map((group) => (
+              <div key={group.title} className="space-y-1.5">
+                <div className="px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400/80">
+                  {group.title}
+                </div>
 
-            {navItems.map((item) => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                end={item.exact}
-                onClick={() => setMobileMenuOpen(false)}
-                className={({ isActive }) =>
-                  `flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition group ${
-                    isActive
-                      ? 'bg-amber-50 text-amber-900 font-bold border border-amber-200 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 border border-transparent'
-                  }`
-                }
-              >
-                <div className="flex items-center gap-2.5">
-                  <item.icon
-                    className={`w-4 h-4 transition ${
-                      location.pathname === item.path || (item.path !== '/admin' && location.pathname.startsWith(item.path))
-                        ? 'text-amber-600'
-                        : 'text-slate-400 group-hover:text-slate-600'
-                    }`}
-                  />
-                  <span>{item.label}</span>
+                <div className="space-y-1">
+                  {group.items.map((item) => {
+                    const isItemActive = item.exact
+                      ? location.pathname === item.path
+                      : location.pathname === item.path || location.pathname.startsWith(`${item.path}/`);
+
+                    return (
+                      <NavLink
+                        key={item.path}
+                        to={item.path}
+                        end={item.exact}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={`relative flex items-center justify-between px-2.5 py-2 rounded-xl transition-all duration-150 group ${
+                          isItemActive
+                            ? 'bg-gradient-to-r from-amber-500/20 via-amber-500/10 to-white/[0.03] text-white border border-amber-400/30 shadow-sm'
+                            : 'text-slate-300 hover:text-white hover:bg-white/[0.06] border border-transparent'
+                        }`}
+                      >
+                        {isItemActive && (
+                          <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-amber-400" />
+                        )}
+
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-all ${
+                              isItemActive
+                                ? 'bg-amber-500 text-slate-950 shadow-sm shadow-amber-500/30'
+                                : 'bg-white/[0.06] text-slate-300 group-hover:bg-white/[0.12] group-hover:text-amber-300'
+                            }`}
+                          >
+                            <item.icon className="w-4 h-4" />
+                          </div>
+
+                          <div className="min-w-0">
+                            <div className={`text-[12.5px] leading-tight truncate ${isItemActive ? 'font-bold text-white' : 'font-semibold text-slate-200 group-hover:text-white'}`}>
+                              {item.label}
+                            </div>
+                            <div className={`text-[10px] truncate mt-0.5 ${isItemActive ? 'text-amber-200/80' : 'text-slate-400/80 group-hover:text-slate-300/80'}`}>
+                              {item.desc}
+                            </div>
+                          </div>
+                        </div>
+
+                        {item.badge ? (
+                          <span className="ml-2 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-400 text-slate-950 shadow-xs shrink-0">
+                            {item.badge}
+                          </span>
+                        ) : isItemActive ? (
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0 mr-1" />
+                        ) : null}
+                      </NavLink>
+                    );
+                  })}
                 </div>
-                <div className="flex items-center gap-1.5">
-                  {item.badge ? (
-                    <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-amber-500 text-slate-950">
-                      {item.badge}
-                    </span>
-                  ) : null}
-                  <ChevronRight className="w-3.5 h-3.5 opacity-30 group-hover:opacity-60 group-hover:translate-x-0.5 transition" />
-                </div>
-              </NavLink>
+              </div>
             ))}
           </nav>
         </div>
 
         {/* Database & Diagnostics Footer */}
-        <div className="p-4 border-t border-slate-100 space-y-3 bg-slate-50/60">
+        <div className="p-3.5 border-t border-white/[0.08] space-y-2.5 bg-slate-950/35">
           {/* Active Database Badge */}
-          <div className="p-3 rounded-xl bg-white border border-slate-200/80 shadow-2xs space-y-1.5">
+          <div className="px-3 py-2 rounded-xl bg-white/[0.05] border border-white/[0.08] space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider flex items-center gap-1.5">
-                <Database className="w-3 h-3 text-emerald-600" />
+              <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider flex items-center gap-1.5">
+                <Database className="w-3 h-3 text-emerald-400" />
                 Database Engine
               </span>
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 {systemStats?.system?.db_driver || 'MYSQL'}
               </span>
             </div>
-            <div className="text-[11px] font-mono text-slate-700 truncate font-medium">
+            <div className="text-[11px] font-mono text-slate-200 truncate font-medium">
               {systemStats?.system?.db_name || 'softtex_db'}
               <span className="text-slate-400 text-[10px]"> (localhost)</span>
             </div>
           </div>
 
           {/* Admin User Card */}
-          <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs flex items-center justify-between">
+          <div className="p-2.5 rounded-xl bg-white/[0.05] border border-white/[0.08] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 overflow-hidden">
-              <div className="w-7 h-7 rounded-lg bg-amber-500 flex items-center justify-center text-xs text-slate-950 font-black shrink-0">
-                A
+              <div className="w-7 h-7 rounded-lg bg-amber-500 flex items-center justify-center text-xs text-slate-950 font-black shrink-0 shadow-xs">
+                {(user?.name || 'A').charAt(0).toUpperCase()}
               </div>
               <div className="overflow-hidden">
-                <div className="text-xs font-bold text-slate-900 truncate">
+                <div className="text-xs font-bold text-white truncate">
                   {user?.name || 'Administrator'}
                 </div>
                 <div className="text-[10px] text-slate-400 truncate">
@@ -219,7 +318,7 @@ export default function AdminLayout({ children }) {
                 </div>
               </div>
             </div>
-            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
+            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30 shrink-0">
               Admin
             </span>
           </div>
@@ -230,15 +329,15 @@ export default function AdminLayout({ children }) {
               to="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 hover:text-slate-900 transition border border-slate-200 shadow-2xs"
+              className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-xs font-semibold text-white transition border border-white/10"
             >
-              <ExternalLink className="w-3.5 h-3.5 text-amber-600" />
+              <ExternalLink className="w-3.5 h-3.5 text-amber-400" />
               <span>Live Website</span>
             </Link>
 
             <button
               onClick={handleLogout}
-              className="p-2 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 hover:text-rose-700 transition cursor-pointer"
+              className="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/25 text-rose-300 hover:text-rose-200 transition cursor-pointer"
               title="Sign Out"
             >
               <LogOut className="w-4 h-4" />

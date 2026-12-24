@@ -621,7 +621,8 @@ class AdminCmsController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('original_name', 'like', "%{$search}%")
                   ->orWhere('alt_text', 'like', "%{$search}%")
-                  ->orWhere('filename', 'like', "%{$search}%");
+                  ->orWhere('filename', 'like', "%{$search}%")
+                  ->orWhere('file_path', 'like', "%{$search}%");
             });
         }
 
@@ -637,7 +638,7 @@ class AdminCmsController extends Controller
             }
         }
 
-        $media = $query->paginate($request->input('per_page', 40));
+        $media = $query->paginate((int) $request->input('per_page', 120));
 
         // Format items with formatted sizes
         $items = collect($media->items())->map(function ($item) {
@@ -647,9 +648,16 @@ class AdminCmsController extends Controller
             ]);
         });
 
+        $folders = MediaAsset::selectRaw('folder, COUNT(*) as count')
+            ->groupBy('folder')
+            ->orderBy('folder')
+            ->pluck('count', 'folder');
+
         return response()->json([
             'media' => $items,
             'total' => $media->total(),
+            'total_all' => MediaAsset::count(),
+            'folders' => $folders,
             'current_page' => $media->currentPage(),
             'last_page' => $media->lastPage(),
         ]);
@@ -686,7 +694,7 @@ class AdminCmsController extends Controller
 
             $file->move($uploadDir, $filename);
             $fullPath = $uploadDir . '/' . $filename;
-            $relativeUrl = asset('uploads/' . $filename);
+            $relativeUrl = '/uploads/' . $filename;
 
             $width = null;
             $height = null;
@@ -766,10 +774,25 @@ class AdminCmsController extends Controller
 
     public function scanExistingMedia()
     {
+        $pruned = 0;
+        foreach (MediaAsset::all() as $asset) {
+            $relPath = ltrim((string) $asset->file_path, '/');
+            if ($relPath !== '' && !file_exists(public_path($relPath))) {
+                $asset->delete();
+                $pruned++;
+            }
+        }
+
         $count = $this->autoScanExistingAssets();
+        $msg = "Sync complete. {$count} asset(s) added/repaired";
+        if ($pruned > 0) {
+            $msg .= " and {$pruned} missing record(s) cleaned";
+        }
+        $msg .= '.';
+
         return response()->json([
             'success' => true,
-            'message' => "Scan complete. {$count} asset(s) indexed into Media Library.",
+            'message' => $msg,
         ]);
     }
 
@@ -808,9 +831,21 @@ class AdminCmsController extends Controller
 
                 $relPath = $dir . '/' . $f;
                 $fullPath = $path . '/' . $f;
+                $cleanUrl = '/' . ltrim($relPath, '/');
 
-                // Check if already in DB
-                if (MediaAsset::where('file_path', $relPath)->exists()) continue;
+                // Repair existing record if stale URL (e.g. http://localhost/...)
+                $existing = MediaAsset::where('file_path', $relPath)->first();
+                if ($existing) {
+                    $rawUrl = (string) $existing->getRawOriginal('file_url');
+                    if ($rawUrl !== $cleanUrl) {
+                        $existing->update([
+                            'file_url' => $cleanUrl,
+                            'file_size' => filesize($fullPath) ?: $existing->file_size,
+                        ]);
+                        $count++;
+                    }
+                    continue;
+                }
 
                 $dimensions = @getimagesize($fullPath);
                 $width = $dimensions ? $dimensions[0] : null;
@@ -822,7 +857,7 @@ class AdminCmsController extends Controller
                     'filename' => $f,
                     'original_name' => ucwords(str_replace(['-', '_'], ' ', $nameWithoutExt)),
                     'file_path' => $relPath,
-                    'file_url' => asset($relPath),
+                    'file_url' => $cleanUrl,
                     'mime_type' => mime_content_type($fullPath) ?: 'image/' . $ext,
                     'file_size' => filesize($fullPath),
                     'width' => $width,
