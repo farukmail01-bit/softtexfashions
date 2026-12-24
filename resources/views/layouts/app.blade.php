@@ -271,7 +271,7 @@
           <div class="softtex-editorial-footer-column">
             <h4>Contact Us</h4>
             <ul>
-              <li>House # 53/55(3A floor), Road # 20, Nikunja-2, Khilkhet, Dhaka -1229, Bangladesh.</li>
+              <li>{!! nl2br(e($softtexSettings['corporate_address'] ?? $softtexSettings['contact_address'] ?? "Softtex Fashions Wear Limited\nHouse # 53/55(3A floor), Road # 20.\nNikunja-2, Khilkhet, Dhaka -1229.\nBangladesh.")) !!}</li>
               <li><a href="{{ route('contact') }}">Contact page</a></li>
             </ul>
           </div>

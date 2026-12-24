@@ -12,7 +12,7 @@ export default function Footer() {
   const settings = typeof window !== 'undefined' ? (window.__SOFTTEX_SETTINGS__ || {}) : {};
   const companyName = settings.company_name || settings.site_name || 'SOFTTEX FASHIONS WEAR LIMITED';
   const companyAddress = settings.corporate_address || settings.contact_address ||
-    'House # 53/55(3A floor), Road # 20, Nikunja-2, Khilkhet, Dhaka -1229, Bangladesh.';
+    "Softtex Fashions Wear Limited\nHouse # 53/55(3A floor), Road # 20.\nNikunja-2, Khilkhet, Dhaka -1229.\nBangladesh.";
   const currentYear = new Date().getFullYear();
 
   return (
@@ -62,7 +62,7 @@ export default function Footer() {
         <div className="softtex-editorial-footer-column">
           <h4>Contact Us</h4>
           <ul>
-            <li>{companyAddress}</li>
+            <li style={{ whiteSpace: 'pre-line' }}>{companyAddress}</li>
             <li><Link to="/contact">Contact page</Link></li>
           </ul>
         </div>

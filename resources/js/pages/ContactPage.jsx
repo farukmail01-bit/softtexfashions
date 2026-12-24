@@ -32,7 +32,7 @@ export default function ContactPage() {
   const whatsapp = settings.company_whatsapp || settings.contact_whatsapp || phone;
   const whatsappNumber = whatsapp.replace(/[^\d]/g, '') || '8801904464294';
   const address = office.office_address || settings.corporate_address || settings.contact_address ||
-    'House # 53/55(3A floor), Road # 20, Nikunja-2, Khilkhet, Dhaka -1229, Bangladesh.';
+    "Softtex Fashions Wear Limited\nHouse # 53/55(3A floor), Road # 20.\nNikunja-2, Khilkhet, Dhaka -1229.\nBangladesh.";
 
   return (
     <div className="softtex-contact-page">
@@ -69,7 +69,7 @@ export default function ContactPage() {
             </a>
             <div className="softtex-contact-method">
               <span className="softtex-contact-icon"><MapPin size={20} /></span>
-              <span><small>Bangladesh office</small><strong>{address}</strong></span>
+              <span><small>Bangladesh office</small><strong style={{ whiteSpace: 'pre-line' }}>{address}</strong></span>
             </div>
           </div>
 

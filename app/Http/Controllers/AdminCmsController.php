@@ -422,7 +422,9 @@ class AdminCmsController extends Controller
      */
     public function getSettings()
     {
-        $settings = SiteSetting::all()->pluck('value', 'key');
+        $settings = SiteSetting::all()->pluck('value', 'key')->map(function ($value) {
+            return SiteSetting::normalizeAddressValue($value);
+        });
         return response()->json(['settings' => $settings]);
     }
 

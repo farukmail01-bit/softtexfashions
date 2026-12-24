@@ -46,7 +46,7 @@
           <span class="softtex-contact-icon">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
           </span>
-          <span><small>Bangladesh office</small><strong>House # 53/55(3A floor), Road # 20, Nikunja-2, Khilkhet, Dhaka -1229, Bangladesh.</strong></span>
+          <span><small>Bangladesh office</small><strong>Softtex Fashions Wear Limited<br>House # 53/55(3A floor), Road # 20.<br>Nikunja-2, Khilkhet, Dhaka -1229.<br>Bangladesh.</strong></span>
         </div>
       </div>
 

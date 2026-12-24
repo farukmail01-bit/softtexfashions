@@ -18,7 +18,7 @@ class ApiController extends Controller
             'data' => [
                 'name' => 'SOFTTEX FASHIONS WEAR LTD.',
                 'tagline' => '100% Export-Oriented Garments Manufacturer & Buying House - Quality Our Commitment',
-                'headquarters' => 'House # 53/55(3A floor), Road # 20, Nikunja-2, Khilkhet, Dhaka -1229, Bangladesh',
+                'headquarters' => 'Softtex Fashions Wear Limited, House # 53/55(3A floor), Road # 20., Nikunja-2, Khilkhet, Dhaka -1229, Bangladesh.',
                 'hotline' => '+880 1904 464294 / +880 1612 844020',
                 'mobile' => '+880 1904 464294',
                 'tel' => '+880 1612 844020',

@@ -24,6 +24,32 @@ class SiteSetting extends Model
         return parent::all($columns);
     }
 
+    public const CORPORATE_ADDRESS = "Softtex Fashions Wear Limited\nHouse # 53/55(3A floor), Road # 20.\nNikunja-2, Khilkhet, Dhaka -1229.\nBangladesh.";
+
+    public static function isLegacyUttaraAddress(?string $value): bool
+    {
+        if (!$value) {
+            return false;
+        }
+
+        return (bool) preg_match('/uttara|house[\s\-#a-z]*27|road[\s\-#a-z]*7\/c|sector[\s\-#]*9|dhaka[\s\-]*1230/i', $value);
+    }
+
+    public static function normalizeAddressValue($value, bool $multiline = true)
+    {
+        if (!is_string($value)) {
+            return $value;
+        }
+
+        if (self::isLegacyUttaraAddress($value)) {
+            return $multiline
+                ? self::CORPORATE_ADDRESS
+                : 'Softtex Fashions Wear Limited, House # 53/55(3A floor), Road # 20., Nikunja-2, Khilkhet, Dhaka -1229, Bangladesh.';
+        }
+
+        return $value;
+    }
+
     public static function get(string $key, $default = null)
     {
         if (!Schema::hasTable((new static)->getTable())) {
@@ -36,7 +62,9 @@ class SiteSetting extends Model
         }
 
         $json = json_decode($setting->value, true);
-        return (json_last_error() === JSON_ERROR_NONE) ? $json : $setting->value;
+        $resolved = (json_last_error() === JSON_ERROR_NONE) ? $json : $setting->value;
+
+        return self::normalizeAddressValue($resolved);
     }
 
     public static function set(string $key, $value): static
@@ -61,7 +89,8 @@ class SiteSetting extends Model
             ->reject(fn ($setting, $key) => preg_match('/(api[_-]?key|secret|token|password|private[_-]?key)/i', (string) $key))
             ->mapWithKeys(function ($setting, $key) {
                 $value = json_decode((string) $setting->value, true);
-                return [$key => (json_last_error() === JSON_ERROR_NONE) ? $value : $setting->value];
+                $resolved = (json_last_error() === JSON_ERROR_NONE) ? $value : $setting->value;
+                return [$key => self::normalizeAddressValue($resolved)];
             })
             ->all();
     }

@@ -62,7 +62,7 @@ export default function AdminSettings() {
     company_phone: '+880 1612 844020',
     company_mobile: '+880 1904 464294',
     company_whatsapp: '+8801904464294',
-    corporate_address: 'House # 53/55(3A floor), Road # 20, Nikunja-2, Khilkhet, Dhaka -1229, Bangladesh',
+    corporate_address: "Softtex Fashions Wear Limited\nHouse # 53/55(3A floor), Road # 20.\nNikunja-2, Khilkhet, Dhaka -1229.\nBangladesh.",
     factory_address: 'Ashulia & Gazipur Industrial Zone, Dhaka, Bangladesh',
     working_hours: 'Monday - Saturday: 9:00 AM - 7:00 PM (BST)',
 
