@@ -56,26 +56,26 @@ export default function AdminProfile() {
 
   return (
     <div className="max-w-4xl space-y-6 pb-10">
-      {/* Profile Hero Card */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0b1729] via-[#102442] to-[#163057] text-white p-6 shadow-md border border-slate-800">
-        <div className="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-amber-500/15 blur-2xl pointer-events-none" />
+      {/* Profile Hero Card (Clean Light) */}
+      <div className="relative overflow-hidden rounded-2xl bg-white text-slate-900 p-6 shadow-2xs border border-slate-200/90">
+        <div className="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-amber-500/10 blur-2xl pointer-events-none" />
         <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-400 to-amber-600 text-slate-950 font-black text-xl flex items-center justify-center shadow-lg shadow-amber-500/25 ring-2 ring-white/20 shrink-0">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500 to-amber-300 text-slate-950 font-black text-xl flex items-center justify-center shadow-sm ring-2 ring-amber-500/20 shrink-0">
               {initials}
             </div>
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-[10px] font-bold uppercase tracking-wider mb-1">
-                <ShieldCheck className="w-3 h-3" />
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold uppercase tracking-wider mb-1">
+                <ShieldCheck className="w-3 h-3 text-amber-600" />
                 <span>Super Administrator</span>
               </div>
-              <h1 className="text-xl font-black tracking-tight text-white">{user?.name || 'Softtex Admin'}</h1>
-              <p className="text-xs text-slate-300 font-mono mt-0.5">{user?.email || 'admin@softtexfashions.com'}</p>
+              <h1 className="text-xl font-black tracking-tight text-slate-900">{user?.name || 'Softtex Admin'}</h1>
+              <p className="text-xs text-slate-500 font-mono mt-0.5">{user?.email || 'admin@softtexfashions.com'}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs text-emerald-300 font-semibold self-start sm:self-center">
-            <CheckCircle className="w-4 h-4 text-emerald-400" />
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-700 font-semibold self-start sm:self-center">
+            <CheckCircle className="w-4 h-4 text-emerald-600" />
             <span>Active Admin Session</span>
           </div>
         </div>

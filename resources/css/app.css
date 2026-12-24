@@ -5370,10 +5370,10 @@ body {
     box-sizing: border-box;
 }
 
-h1,
-h2,
-h3,
-h4,
+h1:not(.softtex-admin-shell *),
+h2:not(.softtex-admin-shell *),
+h3:not(.softtex-admin-shell *),
+h4:not(.softtex-admin-shell *),
 .logo b,
 .softtex-editorial-logo b {
     font-family: Newsreader, Georgia, "Times New Roman", serif !important;
@@ -5381,7 +5381,7 @@ h4,
     line-height: 1.15;
 }
 
-h2 {
+h2:not(.softtex-admin-shell *) {
     font-size: clamp(30px, 3.6vw, 42px);
     margin-bottom: 12px;
 }
@@ -7116,7 +7116,7 @@ nav .sub a:hover,
 /* 1. Global Viewport & Prevention of Horizontal Overflow */
 html, body {
     max-width: 100vw;
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
 }
